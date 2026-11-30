@@ -28,12 +28,12 @@ function setFingerprintFromToken(val) {
 // Ferramentas administrativas só aparecem para o fingerprint ADMINSTORE.
 function updateAdminOnlyVisibility() {
   const isAdmin = _fingerprint === 'ADMINSTORE';
-  const testDuration = document.getElementById('createTestDuration');
-  if (testDuration) {
-    const duration = document.getElementById('createDays');
-    if (!isAdmin && testDuration.selected) duration.value = '';
-    testDuration.hidden = !isAdmin;
-    testDuration.disabled = !isAdmin;
+  for (const id of ['createTestDuration', 'filterTestDuration']) {
+    const option = document.getElementById(id);
+    if (!option) continue;
+    if (!isAdmin && option.selected) option.parentElement.value = '';
+    option.hidden = !isAdmin;
+    option.disabled = !isAdmin;
   }
   updateCreateCost();
   const ids = ['menuItemDelete', 'btnDeleteSelected', 'menuItemTransfer', 'btnTransferSelected', 'menuItemManualFinance'];
