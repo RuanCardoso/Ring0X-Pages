@@ -1,4 +1,5 @@
 let _lastCreatedKeys = [];
+const TEST_KEY_DURATION = '3H';
 
 function rnd(n) {
   const c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -9,10 +10,12 @@ function rnd(n) {
 
 function updateCreateCost() {
   const qty = Number(document.getElementById('createQty').value);
-  const days = Number(document.getElementById('createDays').value) || 0;
+  const duration = document.getElementById('createDays').value;
+  const isTest = duration === TEST_KEY_DURATION && _fingerprint === 'ADMINSTORE';
   const product = document.getElementById('createProduct').value;
   const prices = PRICES[product];
-  const unit = prices?.[PRICE_DURATIONS[days]];
+  const unit = isTest ? (product ? 0 : undefined) : prices?.[PRICE_DURATIONS[Number(duration)]];
+  document.getElementById('createTestDurationNote')?.classList.toggle('hidden', !isTest);
   const validQty = Number.isInteger(qty) && qty >= 1 && qty <= 100;
   document.getElementById('createCost').textContent = unit === undefined || !validQty ? '—' : fmt(unit * qty);
 }
@@ -35,7 +38,8 @@ function updateKeyPreview() {
   document.getElementById('createPrefixField').classList.toggle('hidden', !custom);
   input.disabled = !custom;
 
-  const durationCode = DURATION_CODE[Number(document.getElementById('createDays').value)];
+  const duration = document.getElementById('createDays').value;
+  const durationCode = duration === TEST_KEY_DURATION ? TEST_KEY_DURATION : DURATION_CODE[Number(duration)];
   const prefix = custom ? getCustomKeyPrefix() : document.getElementById('createProduct').value;
   if (custom && !KEY_PREFIX_PATTERN.test(prefix)) {
     preview.textContent = 'Informe um prefixo válido';
@@ -59,7 +63,7 @@ function onQtyChange() {
   updateCreateCost();
 }
 
-function reviewKeyCreation({ product, quantity, duration, mode, pattern, total }) {
+function reviewKeyCreation({ product, quantity, duration, mode, pattern, total, isTest }) {
   const dialog = document.getElementById('modalCreateReview');
   document.getElementById('createReviewProduct').textContent = product;
   document.getElementById('createReviewQuantity').textContent = quantity;
@@ -67,6 +71,8 @@ function reviewKeyCreation({ product, quantity, duration, mode, pattern, total }
   document.getElementById('createReviewMode').textContent = mode;
   document.getElementById('createReviewPattern').textContent = pattern;
   document.getElementById('createReviewTotal').textContent = total;
+  const costNote = document.getElementById('createReviewCostNote');
+  if (costNote) costNote.textContent = isTest ? 'Chave de teste sem cobrança.' : 'Adicionado ao saldo devedor após a criação.';
   document.getElementById('createReviewAccept').textContent = `Gerar ${quantity}`;
   dialog.returnValue = '';
   dialog.showModal();
@@ -79,11 +85,18 @@ async function doCreate() {
   const button = document.getElementById('btnCreate');
   if (button.disabled) return;
   const qty = Number(document.getElementById('createQty').value);
-  const d = Number(document.getElementById('createDays').value);
+  const selectedDuration = document.getElementById('createDays').value;
+  const isTest = selectedDuration === TEST_KEY_DURATION;
+  const d = Number(selectedDuration);
   const product = document.getElementById('createProduct');
   const productType = product.value;
-  const durationCode = DURATION_CODE[d];
-  const unit = PRICES[productType]?.[PRICE_DURATIONS[d]];
+  const durationCode = isTest ? TEST_KEY_DURATION : DURATION_CODE[d];
+  const unit = isTest ? 0 : PRICES[productType]?.[PRICE_DURATIONS[d]];
+
+  if (isTest && _fingerprint !== 'ADMINSTORE') {
+    toast('Apenas ADMINSTORE pode criar chaves de teste.', true);
+    return;
+  }
 
   if (!productType) { toast('Selecione um produto.', true); return; }
   if (!durationCode) { toast('Selecione uma duração válida.', true); return; }
@@ -107,7 +120,8 @@ async function doCreate() {
   const review = {
     product: product.selectedOptions[0].textContent.trim(),
     quantity: qty === 1 ? '1 chave' : `${qty} chaves`,
-    duration: `${d} ${d === 1 ? 'dia' : 'dias'}`,
+    duration: isTest ? 'Teste · 3 horas' : `${d} ${d === 1 ? 'dia' : 'dias'}`,
+    isTest,
     mode: custom ? 'Prefixo personalizado' : 'Prefixo do produto',
     pattern: formatKeyValue(prefix, durationCode, 'XXXXXX'),
     total: fmt(unit * qty)
@@ -126,7 +140,8 @@ async function doCreate() {
     for (let i = 0; i < qty && token.value === tokenAtStart; i++) {
       const keyValue = formatKeyValue(prefix, durationCode, rnd(6));
       try {
-        await api('/admin/auth-keys/create', { keyValue, durationDays: String(d), productType });
+        const duration = isTest ? { isTest: true } : { durationDays: String(d) };
+        await api('/admin/auth-keys/create', { keyValue, productType, ...duration });
         createdKeys.push(keyValue);
       } catch {
         failed++;

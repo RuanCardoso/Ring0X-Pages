@@ -67,6 +67,7 @@ async function doList(force = true) {
 }
 
 function getStatusKey(i) {
+  if (i.revoked_at ?? i.RevokedAt) return 'revogada';
   const ok = Boolean(i.is_active ?? i.IsActive);
   const paused = Boolean(i.is_paused ?? i.IsPaused);
   const endDate = parseUtcDate(i.ends_at ?? i.EndsAt);
@@ -121,7 +122,8 @@ function applyFilters(resetLimit = true) {
 
   const filtered = _allKeyItems.filter(i => {
     if (statusFilter && getStatusKey(i) !== statusFilter) return false;
-    if (durationFilter && Number(i.duration_days ?? i.DurationDays) !== Number(durationFilter)) return false;
+    const duration = (i.is_test ?? i.IsTest) === true ? '3H' : String(i.duration_days ?? i.DurationDays ?? '');
+    if (durationFilter && duration !== durationFilter) return false;
     if (productFilter) {
       const pt = i.product_type ?? i.ProductType;
       const ptCode = resolveProductCode(pt) || 'PB';
@@ -189,7 +191,7 @@ function showKeyContextMenu(event, item) {
   keyContextHwid.textContent = hwid || '—';
   keyContextHwid.title = hwid;
 
-  const paused = Boolean(item.is_paused ?? item.IsPaused);
+  const paused = getStatusKey(item) === 'congelada';
   const frozenBy = item.frozen_by || item.FrozenBy;
   keyContextFrozenBy.textContent = paused ? (frozenBy === 'batch' ? 'Lote' : 'Manual') : '—';
 
@@ -229,9 +231,12 @@ function renderTable(items) {
     const k = i.key_value || i.KeyValue || '';
     const safeKey = k.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const status = getStatusKey(i);
-    const days = i.duration_days ?? i.DurationDays ?? '—';
+    const isTest = (i.is_test ?? i.IsTest) === true;
+    const duration = isTest ? '3h · Teste' : (i.duration_days ?? i.DurationDays ?? '—');
     const act = fmtDate(i.activated_at ?? i.ActivatedAt);
-    const end = fmtDate(i.ends_at ?? i.EndsAt);
+    const expiresAt = i.ends_at ?? i.EndsAt;
+    const testExpiry = isTest ? parseUtcDate(expiresAt)?.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+    const end = testExpiry || fmtDate(expiresAt);
     const pt = i.product_type ?? i.ProductType;
     const ptCode = resolveProductCode(pt) || 'PB';
     const productName = pt !== null && pt !== undefined ? productLabel(ptCode) : '—';
@@ -242,14 +247,14 @@ function renderTable(items) {
     const resumeBtnClass = 'btn btn-xs rounded-full px-3 font-semibold btn-outline btn-success border-success/40 hover:border-success';
     if (status === 'congelada') {
       statusHtml = statusPill('warning', 'Congelada');
-      actionBtn = `<button class="${resumeBtnClass}" data-freeze="false">Retomar</button>`;
+      if (!isTest) actionBtn = `<button class="${resumeBtnClass}" data-freeze="false">Retomar</button>`;
     } else if (status === 'ativa' || status === 'expirado') {
       if (status === 'expirado') {
         statusHtml = statusPill('error', 'Expirado');
       } else {
         statusHtml = statusPill('success', 'Ativa');
       }
-      actionBtn = `<button class="${freezeBtnClass}" data-freeze="true">Congelar</button>`;
+      if (!isTest) actionBtn = `<button class="${freezeBtnClass}" data-freeze="true">Congelar</button>`;
     } else if (status === 'revogada') {
       statusHtml = statusPill('error', 'Revogada');
     } else {
@@ -265,9 +270,11 @@ function renderTable(items) {
           <span class="mono text-[11.5px] tracking-[0.02em] truncate max-w-[170px] group-hover:text-brand transition-colors" title="${safeKey}">${safeKey}</span>
         </div>
       </td>
-      <td data-label="Status">${statusHtml}</td>
+      <td data-label="Status">
+        <div>${statusHtml}${testExpiry ? `<div class="mt-1 text-xs text-base-content/60 md:hidden">Vence em ${testExpiry}</div>` : ''}</div>
+      </td>
       <td data-label="Produto" class="text-sm font-medium">${productName}</td>
-      <td data-label="Dias" class="mobile-extra text-center mono text-xs text-base-content/70">${days}</td>
+      <td data-label="Duração" class="text-center mono text-xs text-base-content/70 ${isTest ? '' : 'mobile-extra'}">${duration}</td>
       <td data-label="Ativada em" class="mobile-extra text-xs text-base-content/60">${act}</td>
       <td data-label="Termina em" class="mobile-extra text-xs text-base-content/60">${end}</td>
       <td data-label="Ação" class="text-right pr-5">${actionBtn}</td>

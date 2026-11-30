@@ -54,7 +54,7 @@ let _editingKeyPrefix = null;
 function openKeyPrefixEditor(keyValue) {
   const input = document.getElementById('editKeyPrefixInput');
   if (input.disabled) return;
-  const parts = /^(.+)(-[0-9]+[Dd]-[A-Za-z0-9]+)$/.exec(keyValue);
+  const parts = /^(.+)(-(?:[0-9]+[Dd]|3[Hh])-[A-Za-z0-9]+)$/.exec(keyValue);
   if (!parts) {
     toast('Formato de chave incompatível com a edição de prefixo.', true);
     return;
@@ -135,22 +135,6 @@ async function doResetHwid() {
   setLoading('btnResetHwid', false);
 }
 
-async function doActivate() {
-  setLoading('btnActivate', true);
-  try {
-    const k = document.getElementById('activateKey').value.trim();
-    if (!k) throw new Error('Informe a key.');
-    const testHwid = 'TEST-HWID-SIMULATED-PC-' + navigator.userAgent.length;
-    const activateProduct = document.getElementById('activateProduct').value;
-    const r = await api('/user/auth-keys/activate', { keyValue: k, hwid: testHwid, productType: activateProduct });
-    toast(r?.StatusMessage || 'Key ativada com sucesso!');
-    invalidateList();
-  } catch (e) {
-    toast('Erro: ' + e.message, true);
-  }
-  setLoading('btnActivate', false);
-}
-
 function getFreezeProduct(key) {
   if (key === 'ALL') return document.getElementById('freezeProductModal').value;
   const row = document.querySelector(`tr[data-key="${key.replace(/"/g, '&quot;')}"]`);
@@ -179,6 +163,5 @@ document.getElementById('btnRevoke').addEventListener('click', () => doRevoke())
 document.getElementById('btnDelete').addEventListener('click', () => doDelete());
 document.getElementById('btnTransfer').addEventListener('click', () => doTransfer());
 document.getElementById('btnResetHwid').addEventListener('click', () => doResetHwid());
-document.getElementById('btnActivate').addEventListener('click', () => doActivate());
 document.getElementById('btnFreezeAll').addEventListener('click', () => doFreezeFromModal(true));
 document.getElementById('btnUnfreezeAll').addEventListener('click', () => doFreezeFromModal(false));

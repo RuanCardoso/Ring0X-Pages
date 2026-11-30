@@ -19,8 +19,8 @@ function setFingerprintFromToken(val) {
   _fingerprint = (payload && (payload.fingerprint ?? payload.Fingerprint)) || '';
   document.getElementById('createStorePrefix').checked = true;
   document.getElementById('createPrefix').value = '';
-  updateKeyPreview();
   updateAdminOnlyVisibility();
+  updateKeyPreview();
   resetFinanceState();
   resetInsightsState();
 }
@@ -28,6 +28,14 @@ function setFingerprintFromToken(val) {
 // Ferramentas administrativas só aparecem para o fingerprint ADMINSTORE.
 function updateAdminOnlyVisibility() {
   const isAdmin = _fingerprint === 'ADMINSTORE';
+  const testDuration = document.getElementById('createTestDuration');
+  if (testDuration) {
+    const duration = document.getElementById('createDays');
+    if (!isAdmin && testDuration.selected) duration.value = '';
+    testDuration.hidden = !isAdmin;
+    testDuration.disabled = !isAdmin;
+  }
+  updateCreateCost();
   const ids = ['menuItemDelete', 'btnDeleteSelected', 'menuItemTransfer', 'btnTransferSelected', 'menuItemManualFinance'];
   ids.forEach(id => {
     const el = document.getElementById(id);
