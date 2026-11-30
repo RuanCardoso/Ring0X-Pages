@@ -724,12 +724,12 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm text-base-content/60 leading-relaxed">
               <section aria-labelledby="billingCreationTitle">
                 <h3 id="billingCreationTitle" class="font-semibold text-base-content mb-2">Criação e valor da chave</h3>
-                <p>Cada chave criada gera um débito pelo preço da sua loja, produto e duração naquele momento. A cobrança não depende de venda, ativação ou uso pelo cliente.</p>
+                <p>Cada chave comercial gera um débito pelo preço da sua loja, produto e duração naquele momento. A cobrança não depende de venda, ativação ou uso pelo cliente.</p>
                 <p class="mt-2">Não ativar, deixar expirar, congelar ou revogar uma chave não cancela o débito. Alterações futuras de preço não recalculam o valor já registrado.</p>
               </section>
               <section aria-labelledby="billingDeadlineTitle">
                 <h3 id="billingDeadlineTitle" class="font-semibold text-base-content mb-2">Prazo de 5 dias corridos</h3>
-                <p>O prazo começa na criação de cada chave, inclusive em fins de semana e feriados. Novas chaves não renovam o prazo das anteriores.</p>
+                <p>O prazo para pagar começa na criação de cada chave com débito, inclusive em fins de semana e feriados. Novas chaves não renovam o prazo das anteriores.</p>
                 <p class="mt-2">O contador do saldo devedor acompanha a chave pendente mais antiga. Basta uma dívida ultrapassar 5 dias para o bloqueio financeiro entrar em vigor na loja.</p>
               </section>
               <section aria-labelledby="billingBlockTitle">
@@ -746,6 +746,11 @@
                 <h3 id="billingUsageTitle" class="font-semibold text-base-content mb-2">Validade, congelamento e HWID</h3>
                 <p>A validade começa na primeira ativação, quando a chave é vinculada ao dispositivo. Resetar o HWID permite uma nova vinculação, sem reiniciar a validade.</p>
                 <p class="mt-2">O congelamento manual é diferente do bloqueio financeiro: ao descongelar, o período pausado é acrescentado ao vencimento. A dívida mantém seu prazo original. O descongelamento em lote afeta apenas as chaves congeladas em lote daquele produto.</p>
+              </section>
+              <section aria-labelledby="billingTestKeysTitle">
+                <h3 id="billingTestKeysTitle" class="font-semibold text-base-content mb-2">Chaves de teste</h3>
+                <p>As chaves de teste são emitidas pela administração e não geram cobrança. A validade é de <strong class="text-base-content">exatamente 3 horas corridas a partir da primeira ativação</strong>.</p>
+                <p class="mt-2">O prazo corre continuamente até o vencimento. Chaves de teste não podem ser congeladas. Para continuar usando após o vencimento, é preciso adquirir um plano.</p>
               </section>
               <section aria-labelledby="billingFinanceTitle">
                 <h3 id="billingFinanceTitle" class="font-semibold text-base-content mb-2">Como ler as finanças</h3>
