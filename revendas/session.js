@@ -112,20 +112,25 @@ async function validateToken(val) {
 
 async function doLogin(e) {
   if (e) e.preventDefault();
-  const val = (document.getElementById('loginToken').value || '').trim();
-  const err = document.getElementById('loginError');
   const btn = document.getElementById('btnLogin');
+  if (btn.disabled) return;
+  const input = document.getElementById('loginToken');
+  const err = document.getElementById('loginError');
+  const spinner = document.getElementById('loginSubmitLoading');
+  const label = document.getElementById('loginSubmitLabel');
+  const val = input.value.trim();
   if (!val) {
     err.textContent = 'Digite o Bearer token.';
+    input.focus();
     return;
   }
 
   const hadSaved = !!localStorage.getItem(TOKEN_KEY);
   err.textContent = '';
   btn.disabled = true;
-  const orig = btn.textContent;
-  btn.textContent = 'Validando…';
-  showAuthLoading('Validando token…');
+  input.readOnly = true;
+  spinner.classList.remove('hidden');
+  label.textContent = 'Validando…';
 
   try {
     await validateToken(val);
@@ -134,13 +139,15 @@ async function doLogin(e) {
     showApp();
     loadDebtBalance();
   } catch (ex) {
-    hideAuthLoading();
     if (!hadSaved) document.getElementById('token').value = '';
     else document.getElementById('token').value = localStorage.getItem(TOKEN_KEY) || '';
     err.textContent = ex.message || 'Token inválido.';
+    input.focus();
   } finally {
+    input.readOnly = false;
     btn.disabled = false;
-    btn.textContent = orig;
+    spinner.classList.add('hidden');
+    label.textContent = 'Entrar';
   }
 }
 

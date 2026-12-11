@@ -23,37 +23,40 @@
 <body class="min-h-screen bg-base-200">
 
   <!-- Carregamento da sessão -->
-  <div id="authLoading"
-    class="hidden fixed inset-0 z-[10001] flex flex-col items-center justify-center gap-4 bg-base-300">
-    <div class="flex flex-col items-center gap-4">
-      <h2 class="display text-2xl font-extrabold uppercase tracking-tighter">Ring<span class="text-brand">0</span>x</h2>
-      <div class="loading loading-spinner loading-lg text-brand"></div>
-      <span class="mono text-xs font-semibold uppercase tracking-widest text-base-content/60"
-        id="authLoadingLabel">Validando acesso…</span>
-    </div>
+  <div id="authLoading" role="status"
+    class="hidden fixed inset-0 z-[10001] flex items-center justify-center gap-3 bg-base-300">
+    <span class="loading loading-spinner loading-sm text-brand" aria-hidden="true"></span>
+    <span id="authLoadingLabel" class="text-sm text-base-content/60">Validando acesso…</span>
   </div>
 
   <!-- Login -->
-  <div id="loginGate" class="hidden fixed inset-0 z-[10000] flex items-center justify-center p-6 bg-base-300">
-    <div class="card card-bordered bg-base-100 w-full max-w-md">
-      <div class="card-body">
-        <div class="mono text-[9px] font-bold uppercase tracking-[0.14em] text-brand mb-2">acesso · reseller</div>
-        <h2 class="display text-3xl font-extrabold uppercase tracking-tighter mb-1">Ring<span
-            class="text-brand">0</span>x</h2>
-        <p class="text-sm text-base-content/60 mb-6">Informe o Bearer token de admin para entrar no painel de revenda.
-        </p>
-        <form id="loginForm">
-          <div class="form-control mb-4">
-            <label for="loginToken" class="label">
-              <span class="label-text mono text-[10px] font-bold uppercase tracking-wider">Bearer token</span>
-            </label>
-            <input id="loginToken" type="password" autocomplete="off" placeholder="Cole o token aqui"
-              class="input input-bordered w-full mono" autofocus />
+  <div id="loginGate" class="hidden fixed inset-0 z-[10000] overflow-y-auto bg-base-300">
+    <div class="grid min-h-full place-items-center px-4 py-6">
+      <section class="w-full max-w-lg" aria-labelledby="loginTitle">
+        <p class="display text-xl font-bold tracking-tight mb-3">Ring<span class="text-brand">0</span>x</p>
+        <div class="card card-compact card-bordered bg-base-100">
+          <div class="card-body gap-4">
+            <h1 id="loginTitle" class="card-title display text-xl font-bold">Acesso de revendedores</h1>
+            <form id="loginForm">
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-end">
+                <div class="form-control grow min-w-0">
+                  <label for="loginToken" class="label px-0">
+                    <span class="label-text font-medium">Bearer token de administração</span>
+                  </label>
+                  <input id="loginToken" type="password" autocomplete="off" autocapitalize="none" spellcheck="false"
+                    aria-describedby="loginError" placeholder="Cole o token"
+                    class="input input-bordered w-full min-w-0 mono" autofocus />
+                </div>
+                <button id="btnLogin" type="submit" data-store-brand class="btn btn-primary sm:min-w-28">
+                  <span id="loginSubmitLoading" class="hidden loading loading-spinner loading-xs" aria-hidden="true"></span>
+                  <span id="loginSubmitLabel">Entrar</span>
+                </button>
+              </div>
+              <div id="loginError" role="alert" class="alert alert-error mt-3 text-sm [overflow-wrap:anywhere] empty:hidden"></div>
+            </form>
           </div>
-          <div class="text-xs text-error min-h-[18px] mb-4" id="loginError"></div>
-          <button type="submit" data-store-brand class="btn btn-primary w-full font-bold" id="btnLogin">Entrar</button>
-        </form>
-      </div>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -1239,7 +1242,7 @@
   <script defer src="revendas/api.js"></script>
   <script defer src="revendas/ui.js"></script>
   <script defer src="revendas/pricing.js"></script>
-  <script defer src="revendas/session.js"></script>
+  <script defer src="revendas/session.js?v=login-1"></script>
   <script defer src="revendas/payments.js?v=daisyui4"></script>
   <script defer src="revendas/keys-create.js"></script>
   <script defer src="revendas/keys-list.js?v=daisyui4"></script>
