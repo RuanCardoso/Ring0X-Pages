@@ -17,7 +17,7 @@
   <script src="revendas/tailwind-config.js"></script>
   <link href="revendas/appearance.css?v=2027" rel="stylesheet" />
   <link href="revendas/customizer.css" rel="stylesheet" />
-  <link href="revendas/panel.css?v=2027.1" rel="stylesheet" />
+  <link href="revendas/panel.css?v=2027" rel="stylesheet" />
 </head>
 
 <body class="min-h-screen bg-base-200">
@@ -35,14 +35,16 @@
 
   <!-- Login -->
   <div id="loginGate" class="hidden fixed inset-0 z-[10000] flex items-center justify-center p-6 bg-base-300">
-    <div class="card bg-base-100 border border-base-content/20 w-full max-w-md">
+    <div class="card bg-base-100 border border-base-content/20 w-full max-w-md shadow-2xl">
       <div class="card-body">
-        <p class="display text-lg font-bold tracking-tight">Ring<span class="text-brand">0</span>x</p>
+        <p class="display text-xl font-bold tracking-tight mb-2">Ring<span class="text-brand">0</span>x</p>
         <h1 class="panel-section-title">Acesso de revendedores</h1>
+        <p class="text-sm text-base-content/60 mb-6">Informe o Bearer token de admin para entrar no painel de revenda.
+        </p>
         <form id="loginForm">
           <div class="form-control mb-4">
             <label for="loginToken" class="label">
-              <span class="label-text text-sm font-medium">Bearer token de administração</span>
+              <span class="label-text mono text-[10px] font-bold uppercase tracking-wider">Bearer token</span>
             </label>
             <input id="loginToken" type="password" autocomplete="off" placeholder="Cole o token aqui"
               class="input input-bordered w-full mono" autofocus />
@@ -85,7 +87,7 @@
     <input id="token" type="hidden" value="" />
 
     <nav id="panelTabs" aria-label="Painel de revendas">
-      <div class="tabs tabs-bordered" role="tablist" aria-label="Seções do painel">
+      <div class="tabs" role="tablist" aria-label="Seções do painel">
         <button type="button" class="tab tab-active" id="tab-admin" role="tab" aria-controls="panel-admin" aria-selected="true">Gerar chaves</button>
         <button type="button" class="tab" id="tab-list" role="tab" aria-controls="panel-list" aria-selected="false" tabindex="-1">Minhas chaves</button>
         <button type="button" class="tab" id="tab-insights" role="tab" aria-controls="panel-insights" aria-selected="false" tabindex="-1">Insights</button>
@@ -389,26 +391,28 @@
                         <p id="createPrefixHelp" class="mt-1 text-xs text-base-content/60">Use letras e números. Separe as partes com hífens.</p>
                       </div>
                     </div>
-                    <div class="min-w-0">
+                    <div class="rounded-lg border border-base-content/10 bg-base-200 px-3 py-2">
                       <p class="text-xs text-base-content/60">Prévia da chave</p>
                       <code id="createKeyPreview" class="mt-1 block break-all mono text-sm" aria-live="polite">Selecione a duração</code>
                       <p class="mt-1 text-xs text-base-content/60">O sufixo aleatório é gerado na criação.</p>
                     </div>
                   </div>
 
-                  <div class="flex flex-wrap items-center gap-3 border-t border-base-content/10 pt-4">
-                    <div class="min-w-0 grow basis-52">
-                      <p class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                        <span class="text-sm text-base-content/60">Custo total</span>
-                        <span class="mono text-base font-semibold break-words" id="createCost">—</span>
-                      </p>
-                      <div id="blackFridayBanner"
-                        class="hidden mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border-l-2 border-brand bg-brand/10 px-3 py-1.5 text-xs">
-                        <p class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                          <strong class="display">Black Friday</strong>
-                          <span class="text-base-content/70">Planos de 1, 7, 30 e 90 dias</span>
-                        </p>
-                        <strong class="whitespace-nowrap mono text-brand">30% OFF</strong>
+                  <div class="panel-create-footer">
+                    <div class="alert panel-create-total">
+                      <div class="w-full min-w-0">
+                        <div class="flex items-center justify-between gap-3">
+                          <span class="text-sm text-base-content/60">Custo total</span>
+                          <span class="mono text-xl font-semibold text-brand" id="createCost">—</span>
+                        </div>
+                        <div id="blackFridayBanner"
+                          class="hidden mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border-l-2 border-brand bg-brand/10 px-3 py-1.5 text-xs">
+                          <p class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                            <strong class="display">Black Friday</strong>
+                            <span class="text-base-content/70">Planos de 1, 7, 30 e 90 dias</span>
+                          </p>
+                          <strong class="whitespace-nowrap mono text-brand">30% OFF</strong>
+                        </div>
                       </div>
                     </div>
 
@@ -1141,7 +1145,7 @@
   <script defer src="revendas/key-actions.js?v=20261130"></script>
   <script defer src="revendas/insights.js"></script>
   <script defer src="revendas/finance.js"></script>
-  <script defer src="revendas/panel.js?v=2027.1"></script>
+  <script defer src="revendas/panel.js?v=2027"></script>
 </body>
 
 </html>
