@@ -2,6 +2,7 @@ let _insightsLoadedAt = 0;
 let _insightsDirty = true;
 let _insightsRevision = 0;
 let _insightsRequest = null;
+const INSIGHT_GROUPS = ['renewals', 'abandonment', 'estimatedRenewals'];
 
 function isInsightsVisible() {
   return !document.getElementById('appShell').classList.contains('hidden') &&
@@ -17,11 +18,12 @@ function resetInsightsState() {
   document.getElementById('panel-insights').setAttribute('aria-busy', 'false');
   ['insightsResults', 'insightsLoading', 'insightsError'].forEach(id => document.getElementById(id).classList.add('hidden'));
   document.getElementById('insightsError').textContent = '';
-  document.getElementById('insightsStatus').textContent = 'Abra esta aba para consultar os insights da loja.';
-  ['renewals', 'abandonment', 'estimatedRenewals'].forEach(prefix => {
+  document.getElementById('insightsStatus').textContent = '';
+  selectInsightGroup('renewals');
+  INSIGHT_GROUPS.forEach(prefix => {
     document.getElementById(prefix + 'Items').replaceChildren();
     document.getElementById(prefix + 'Total').textContent = '—';
-    document.getElementById(prefix + 'Count').textContent = '';
+    document.getElementById(prefix + 'Count').classList.add('hidden');
     document.getElementById(prefix + 'Empty').classList.add('hidden');
   });
 }
@@ -36,52 +38,116 @@ function insightDayLabel(value) {
   return `${value} ${value === 1 ? 'dia' : 'dias'}`;
 }
 
+function selectInsightGroup(active) {
+  for (const prefix of INSIGHT_GROUPS) {
+    const selected = prefix === active;
+    const tab = document.getElementById(prefix + 'Tab');
+    tab.classList.toggle('tab-active', selected);
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    document.getElementById(prefix + 'Panel').classList.toggle('hidden', !selected);
+  }
+}
+
+function insightMetrics(prefix, item) {
+  if (prefix === 'estimatedRenewals') {
+    return [
+      {
+        label: 'Chave anterior',
+        value: item.previousKeyValue,
+        detail: item.previousEndsAt ? `Válida até ${fmtDate(item.previousEndsAt)}` : '',
+        isKey: true
+      },
+      {
+        label: 'Renovação',
+        value: fmtDate(item.renewedAt),
+        detail: item.endsAt ? `Nova válida até ${fmtDate(item.endsAt)}` : ''
+      }
+    ];
+  }
+
+  const priority = prefix === 'renewals';
+  const expiry = {
+    label: 'Vencimento',
+    value: fmtDate(item.endsAt),
+    detail: priority
+      ? (item.daysRemaining === 1 ? 'Em até 24 h' : `Em até ${insightDayLabel(item.daysRemaining)}`)
+      : `${insightDayLabel(item.daysRemaining)} restantes`,
+    tone: priority ? 'badge-warning' : ''
+  };
+  const usage = {
+    label: 'Último uso',
+    value: fmtDate(item.lastUsedAt),
+    detail: item.daysSinceLastUse === 0 ? 'Há menos de 24 h' : `Há ${insightDayLabel(item.daysSinceLastUse)}`,
+    tone: priority ? '' : 'badge-info'
+  };
+  return priority ? [expiry, usage] : [usage, expiry];
+}
+
+function appendInsightMetric(container, metric) {
+  const value = document.createElement(metric.isKey ? 'code' : 'span');
+  value.className = metric.isKey ? 'block [overflow-wrap:anywhere] mono text-xs leading-relaxed' : 'block text-sm tabular-nums';
+  value.textContent = metric.value;
+  container.append(value);
+  if (!metric.detail) return;
+  const detail = document.createElement('span');
+  detail.className = metric.tone
+    ? `badge badge-outline badge-sm ${metric.tone} mt-1 h-auto max-w-full whitespace-normal`
+    : 'block mt-1 text-xs text-base-content/60';
+  detail.textContent = metric.detail;
+  container.append(detail);
+}
+
 function renderInsightGroup(prefix, group) {
   const body = document.getElementById(prefix + 'Items');
   body.replaceChildren();
-  document.getElementById(prefix + 'Total').textContent = group.total.toLocaleString('pt-BR');
-  document.getElementById(prefix + 'Empty').classList.toggle('hidden', group.total !== 0);
-  document.getElementById(prefix + 'Count').textContent = group.total
-    ? `${group.items.length} de ${group.total.toLocaleString('pt-BR')} chaves exibidas`
-    : '';
+  const count = document.getElementById(prefix + 'Count');
+  const total = group.total.toLocaleString('pt-BR');
+  const isEmpty = group.items.length === 0;
+  document.getElementById(prefix + 'Total').textContent = total;
+  document.getElementById(prefix + 'Empty').classList.toggle('hidden', !isEmpty);
+  const scroll = body.closest('[data-insight-scroll]');
+  scroll.classList.toggle('hidden', isEmpty);
+  scroll.scrollTop = 0;
+  count.classList.toggle('hidden', group.items.length === group.total);
+  count.textContent = `Exibindo ${group.items.length.toLocaleString('pt-BR')} de ${total} chaves`;
 
+  const mobileColumns = prefix === 'estimatedRenewals' ? 'grid-cols-1' : 'grid-cols-2';
   group.items.forEach(item => {
-    const row = document.createElement('li');
-    row.className = 'py-4 first:pt-0 last:pb-0';
+    const row = document.createElement('tr');
     row.innerHTML = `
-      <div class="flex items-start justify-between gap-3">
-        <div class="min-w-0 flex-1">
-          <p class="insight-product text-xs font-semibold text-base-content/70 mb-1.5"></p>
-          <p class="insight-key mono text-[11px] break-all leading-relaxed"></p>
-        </div>
-        <button type="button" class="btn btn-ghost btn-xs shrink-0">Copiar</button>
-      </div>
-      <p class="insight-summary text-xs font-medium mt-3"></p>
-      <p class="insight-dates text-[11px] text-base-content/50 mt-1.5 leading-relaxed"></p>`;
-    row.querySelector('.insight-product').textContent = productLabel(resolveProductCode(item.productType));
+      <th scope="row" class="align-top py-3 font-normal">
+        <code class="insight-key block [overflow-wrap:anywhere] mono text-xs leading-relaxed"></code>
+        <span class="insight-product mt-1 block text-xs text-base-content/60"></span>
+        <dl class="mt-2 grid ${mobileColumns} gap-2 md:hidden"></dl>
+      </th>
+      <td class="insight-metric hidden align-top py-3 md:table-cell"></td>
+      <td class="insight-metric hidden align-top py-3 md:table-cell"></td>
+      <td class="w-px align-top py-3 text-right">
+        <button type="button" class="btn btn-ghost btn-sm">Copiar</button>
+      </td>`;
     row.querySelector('.insight-key').textContent = item.keyValue;
-    const summary = row.querySelector('.insight-summary');
-    const dates = row.querySelector('.insight-dates');
-    if (prefix === 'estimatedRenewals') {
-      summary.classList.add('text-success');
-      summary.textContent = `Renovou em ${fmtDate(item.renewedAt)}`;
-      dates.classList.add('break-words');
-      dates.textContent = `Anterior: ${item.previousKeyValue} (até ${fmtDate(item.previousEndsAt)}) · Nova válida até ${fmtDate(item.endsAt)}`;
-    } else {
-      const remaining = insightDayLabel(item.daysRemaining);
-      const unused = insightDayLabel(item.daysSinceLastUse);
-      summary.classList.add(prefix === 'renewals' ? 'text-warning' : 'text-info');
-      summary.textContent = prefix === 'renewals'
-        ? `${item.daysRemaining === 1 ? 'Vence em até 24h' : `Vence em até ${remaining}`} · ${item.daysSinceLastUse === 0 ? 'Uso há menos de 24h' : `Sem uso há ${unused}`}`
-        : `Sem uso há ${unused} · ${remaining} de validade restantes`;
-      dates.textContent = `Vencimento: ${fmtDate(item.endsAt)} · Último uso: ${fmtDate(item.lastUsedAt)}`;
+    row.querySelector('.insight-product').textContent = productLabel(resolveProductCode(item.productType));
+    const mobile = row.querySelector('dl');
+    const cells = row.querySelectorAll('.insight-metric');
+    for (const [index, metric] of insightMetrics(prefix, item).entries()) {
+      appendInsightMetric(cells[index], metric);
+      const field = document.createElement('div');
+      field.className = 'min-w-0';
+      const term = document.createElement('dt');
+      term.className = 'text-xs text-base-content/60';
+      term.textContent = metric.label;
+      const description = document.createElement('dd');
+      appendInsightMetric(description, metric);
+      field.append(term, description);
+      mobile.append(field);
     }
     const copy = row.querySelector('button');
     copy.setAttribute('aria-label', `Copiar chave ${item.keyValue}`);
     copy.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(item.keyValue);
-        toast('Key copiada!');
+        toast('Chave copiada!');
       } catch (e) {
         toast('Não foi possível copiar a chave.', true);
       }
@@ -136,7 +202,7 @@ async function loadInsights(force = true) {
   document.getElementById('insightsResults').classList.add('hidden');
   document.getElementById('insightsError').classList.add('hidden');
   document.getElementById('insightsLoading').classList.remove('hidden');
-  document.getElementById('insightsStatus').textContent = 'Consultando insights da loja…';
+  document.getElementById('insightsStatus').textContent = '';
 
   request.promise = (async () => {
     try {
@@ -146,15 +212,14 @@ async function loadInsights(force = true) {
       renderInsightGroup('renewals', data.priorityRenewals);
       renderInsightGroup('abandonment', data.possibleAbandonment);
       if (data.estimatedRenewals) {
-        document.getElementById('estimatedRenewalsEmpty').textContent = 'Nenhuma renovação no período.';
+        document.getElementById('estimatedRenewalsEmpty').textContent = 'Nenhuma renovação estimada no período.';
         renderInsightGroup('estimatedRenewals', data.estimatedRenewals);
         document.getElementById('estimatedRenewalsDescription').textContent = `Últimos ${insightDayLabel(data.estimatedRenewals.periodDays)} · Mesmo produto e dispositivo.`;
       } else {
-        document.getElementById('estimatedRenewalsItems').replaceChildren();
+        renderInsightGroup('estimatedRenewals', { total: 0, items: [] });
         document.getElementById('estimatedRenewalsTotal').textContent = '—';
-        document.getElementById('estimatedRenewalsCount').textContent = '';
-        document.getElementById('estimatedRenewalsEmpty').textContent = 'Disponível após atualizar o backend.';
-        document.getElementById('estimatedRenewalsEmpty').classList.remove('hidden');
+        document.getElementById('estimatedRenewalsDescription').textContent = '';
+        document.getElementById('estimatedRenewalsEmpty').textContent = 'Estimativas indisponíveis nesta versão do servidor.';
       }
       document.getElementById('renewalsDescription').textContent = `Vencem em até ${insightDayLabel(data.renewalWindowDays)} e tiveram uso nos últimos ${insightDayLabel(data.inactivityDays)}.`;
       document.getElementById('abandonmentDescription').textContent = `Ainda válidas, sem uso há pelo menos ${insightDayLabel(data.inactivityDays)}.`;
@@ -165,7 +230,7 @@ async function loadInsights(force = true) {
     } catch (e) {
       if (!isCurrent()) return;
       const error = document.getElementById('insightsError');
-      error.textContent = `${e.message || 'Não foi possível consultar os insights.'} Clique em Atualizar insights para tentar novamente.`;
+      error.textContent = `${e.message || 'Não foi possível consultar os insights.'} Clique em Atualizar para tentar novamente.`;
       error.classList.remove('hidden');
       document.getElementById('insightsStatus').textContent = 'Consulta não concluída.';
     } finally {
@@ -181,3 +246,6 @@ async function loadInsights(force = true) {
 }
 
 document.getElementById('btnInsights').addEventListener('click', () => loadInsights());
+for (const prefix of INSIGHT_GROUPS) {
+  document.getElementById(prefix + 'Tab').addEventListener('click', () => selectInsightGroup(prefix));
+}

@@ -15,7 +15,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="revendas/tailwind-config.js"></script>
-  <link href="revendas/appearance.css?v=daisyui4" rel="stylesheet" />
+  <link href="revendas/appearance.css?v=daisyui4-insights" rel="stylesheet" />
   <link href="revendas/customizer.css?v=daisyui4" rel="stylesheet" />
   <link href="revendas/panel.css?v=daisyui4" rel="stylesheet" />
 </head>
@@ -526,73 +526,122 @@
 
             <!-- Insights -->
             <div id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" tabindex="0" class="hidden" aria-busy="false">
-              <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+              <header class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 mb-5">
                 <div>
-                  <div class="mono text-[9px] font-bold uppercase tracking-[0.14em] text-base-content/50 mb-2">Acompanhamento da loja</div>
-                  <h2 class="display text-2xl font-bold tracking-tight">Insights de chaves</h2>
-                  <p class="text-sm text-base-content/60 mt-2">Identifique oportunidades de renovação e sinais de falta de uso.</p>
+                  <h2 class="display text-2xl font-bold">Uso das chaves</h2>
+                  <p id="insightsStatus" role="status" aria-live="polite" class="text-xs text-base-content/60 mt-1"></p>
                 </div>
-                <button id="btnInsights" class="btn btn-neutral btn-sm">Atualizar insights</button>
-              </div>
+                <button id="btnInsights" type="button" class="btn btn-outline btn-sm">Atualizar</button>
+              </header>
 
-              <p id="insightsStatus" role="status" aria-live="polite" class="text-xs text-base-content/50 mb-4">Abra esta aba para consultar os insights da loja.</p>
-              <div id="insightsLoading" class="hidden alert mb-4">
-                <span class="loading loading-spinner loading-sm text-base-content/50" aria-hidden="true"></span>
+              <div id="insightsLoading" role="status" class="hidden flex items-center gap-3 p-4">
+                <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
                 <span class="text-sm text-base-content/60">Consultando o histórico de uso das chaves…</span>
               </div>
-              <div id="insightsError" role="alert" class="hidden alert alert-error mb-4"></div>
+              <div id="insightsError" role="alert" class="hidden alert alert-error"></div>
 
-              <div id="insightsResults" class="hidden grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
-                <section class="card card-bordered min-w-0 bg-base-100 shadow-xl" aria-labelledby="renewalsTitle">
-                  <div class="card-body gap-4">
-                    <div class="flex items-start justify-between gap-4">
-                      <div>
-                        <h3 id="renewalsTitle" class="display text-lg font-bold">Renovações prioritárias</h3>
-                        <p id="renewalsDescription" class="text-xs text-base-content/50 mt-2">Vencem em até 3 dias e tiveram uso nos últimos 7 dias.</p>
-                      </div>
-                      <span id="renewalsTotal" class="mono text-3xl font-semibold text-warning shrink-0">—</span>
+              <div id="insightsResults" class="hidden">
+                <div class="tabs tabs-bordered grid-cols-3 sm:grid-cols-[repeat(3,max-content)] mb-5" role="tablist" aria-label="Tipos de insights">
+                  <button id="renewalsTab" type="button" role="tab" aria-controls="renewalsPanel" aria-selected="true"
+                    class="tab tab-active min-h-11 h-auto flex-col sm:flex-row sm:gap-2 px-1 sm:px-4 whitespace-nowrap">
+                    <span>A vencer</span><span id="renewalsTotal" class="mono text-xs text-base-content/60">—</span>
+                  </button>
+                  <button id="abandonmentTab" type="button" role="tab" aria-controls="abandonmentPanel" aria-selected="false" tabindex="-1"
+                    class="tab min-h-11 h-auto flex-col sm:flex-row sm:gap-2 px-1 sm:px-4 whitespace-nowrap">
+                    <span>Sem uso</span><span id="abandonmentTotal" class="mono text-xs text-base-content/60">—</span>
+                  </button>
+                  <button id="estimatedRenewalsTab" type="button" role="tab" aria-controls="estimatedRenewalsPanel" aria-selected="false" tabindex="-1"
+                    class="tab min-h-11 h-auto flex-col sm:flex-row sm:gap-2 px-1 sm:px-4 whitespace-nowrap">
+                    <span>Estimativas</span><span id="estimatedRenewalsTotal" class="mono text-xs text-base-content/60">—</span>
+                  </button>
+                </div>
+
+                <section id="renewalsPanel" role="tabpanel" aria-labelledby="renewalsTab" tabindex="0" class="min-w-0">
+                  <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 mb-3">
+                    <div>
+                      <h3 id="renewalsTitle" class="display text-lg font-semibold">Renovações prioritárias</h3>
+                      <p id="renewalsDescription" class="text-sm text-base-content/60 mt-1">Chaves que vencem em breve e tiveram uso recente.</p>
                     </div>
-                    <ul id="renewalsItems" class="divide-y divide-base-content/10 max-h-[60vh] overflow-y-auto" aria-label="Chaves com renovação prioritária"></ul>
-                    <p id="renewalsEmpty" class="hidden alert text-sm">Nenhuma chave com renovação prioritária no momento.</p>
-                    <p id="renewalsCount" class="mono text-[10px] text-base-content/40"></p>
+                    <p id="renewalsCount" class="text-xs text-base-content/60 hidden"></p>
+                  </div>
+                  <div class="rounded-box bg-base-100 border border-base-content/10 overflow-hidden">
+                    <div data-insight-scroll class="overflow-auto">
+                      <table class="table table-sm table-pin-rows w-full md:table-fixed" aria-labelledby="renewalsTitle">
+                        <thead class="hidden md:table-header-group">
+                          <tr>
+                            <th scope="col" class="w-2/5">Chave e produto</th>
+                            <th scope="col">Vencimento</th>
+                            <th scope="col">Último uso</th>
+                            <th scope="col" class="w-24"><span class="sr-only">Ações</span></th>
+                          </tr>
+                        </thead>
+                        <tbody id="renewalsItems"></tbody>
+                      </table>
+                    </div>
+                    <p id="renewalsEmpty" class="hidden p-5 text-sm text-base-content/60">Nenhuma chave com renovação prioritária.</p>
                   </div>
                 </section>
 
-                <section class="card card-bordered min-w-0 bg-base-100 shadow-xl" aria-labelledby="abandonmentTitle">
-                  <div class="card-body gap-4">
-                    <div class="flex items-start justify-between gap-4">
-                      <div>
-                        <h3 id="abandonmentTitle" class="display text-lg font-bold">Possível abandono</h3>
-                        <p id="abandonmentDescription" class="text-xs text-base-content/50 mt-2">Ainda válidas, sem uso há pelo menos 7 dias.</p>
-                      </div>
-                      <span id="abandonmentTotal" class="mono text-3xl font-semibold text-info shrink-0">—</span>
+                <section id="abandonmentPanel" role="tabpanel" aria-labelledby="abandonmentTab" tabindex="0" class="hidden min-w-0">
+                  <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 mb-3">
+                    <div>
+                      <h3 id="abandonmentTitle" class="display text-lg font-semibold">Chaves sem uso recente</h3>
+                      <p id="abandonmentDescription" class="text-sm text-base-content/60 mt-1">Chaves ainda válidas que deixaram de ser usadas.</p>
                     </div>
-                    <ul id="abandonmentItems" class="divide-y divide-base-content/10 max-h-[60vh] overflow-y-auto" aria-label="Chaves com possível abandono"></ul>
-                    <p id="abandonmentEmpty" class="hidden alert text-sm">Nenhuma chave com sinal de abandono no momento.</p>
-                    <p id="abandonmentCount" class="mono text-[10px] text-base-content/40"></p>
+                    <p id="abandonmentCount" class="text-xs text-base-content/60 hidden"></p>
+                  </div>
+                  <div class="rounded-box bg-base-100 border border-base-content/10 overflow-hidden">
+                    <div data-insight-scroll class="overflow-auto">
+                      <table class="table table-sm table-pin-rows w-full md:table-fixed" aria-labelledby="abandonmentTitle">
+                        <thead class="hidden md:table-header-group">
+                          <tr>
+                            <th scope="col" class="w-2/5">Chave e produto</th>
+                            <th scope="col">Último uso</th>
+                            <th scope="col">Vencimento</th>
+                            <th scope="col" class="w-24"><span class="sr-only">Ações</span></th>
+                          </tr>
+                        </thead>
+                        <tbody id="abandonmentItems"></tbody>
+                      </table>
+                    </div>
+                    <p id="abandonmentEmpty" class="hidden p-5 text-sm text-base-content/60">Nenhuma chave sem uso recente.</p>
                   </div>
                 </section>
-                <section class="card card-bordered min-w-0 bg-base-100 shadow-xl xl:col-span-2" aria-labelledby="estimatedRenewalsTitle">
-                  <div class="card-body gap-4">
-                    <div class="flex items-start justify-between gap-4">
-                      <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-2">
-                          <h3 id="estimatedRenewalsTitle" class="display text-lg font-bold">Renovações</h3>
-                          <span class="badge badge-outline badge-sm badge-warning">Estimativa</span>
-                        </div>
-                        <p id="estimatedRenewalsDescription" class="text-xs text-base-content/50 mt-2">Últimos 30 dias · Mesmo produto e dispositivo.</p>
-                      </div>
-                      <span id="estimatedRenewalsTotal" class="mono text-3xl font-semibold text-success shrink-0">—</span>
+
+                <section id="estimatedRenewalsPanel" role="tabpanel" aria-labelledby="estimatedRenewalsTab" tabindex="0" class="hidden min-w-0">
+                  <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 mb-3">
+                    <div>
+                      <h3 id="estimatedRenewalsTitle" class="display text-lg font-semibold">Renovações estimadas</h3>
+                      <p id="estimatedRenewalsDescription" class="text-sm text-base-content/60 mt-1">Mesmo produto e dispositivo.</p>
                     </div>
-                    <p class="text-xs leading-relaxed text-base-content/50">Uma contagem por HWID e produto, nesta loja. O HWID pode mudar ou ser compartilhado; não confirma identidade nem pagamento.</p>
-                    <ul id="estimatedRenewalsItems" class="divide-y divide-base-content/10 max-h-[60vh] overflow-y-auto" aria-label="Renovações estimadas pelo HWID"></ul>
-                    <p id="estimatedRenewalsEmpty" class="hidden alert text-sm">Nenhuma renovação no período.</p>
-                    <p id="estimatedRenewalsCount" class="mono text-[10px] text-base-content/40"></p>
+                    <p id="estimatedRenewalsCount" class="text-xs text-base-content/60 hidden"></p>
+                  </div>
+                  <div class="rounded-box bg-base-100 border border-base-content/10 overflow-hidden">
+                    <div data-insight-scroll class="overflow-auto">
+                      <table class="table table-sm table-pin-rows w-full md:table-fixed" aria-labelledby="estimatedRenewalsTitle">
+                        <thead class="hidden md:table-header-group">
+                          <tr>
+                            <th scope="col" class="w-2/5">Chave nova e produto</th>
+                            <th scope="col">Chave anterior</th>
+                            <th scope="col">Renovação</th>
+                            <th scope="col" class="w-24"><span class="sr-only">Ações</span></th>
+                          </tr>
+                        </thead>
+                        <tbody id="estimatedRenewalsItems"></tbody>
+                      </table>
+                    </div>
+                    <p id="estimatedRenewalsEmpty" class="hidden p-5 text-sm text-base-content/60">Nenhuma renovação estimada no período.</p>
                   </div>
                 </section>
+
+                <details class="collapse collapse-arrow bg-base-100 border border-base-content/10 mt-5">
+                  <summary class="collapse-title font-medium text-sm">Como os insights são calculados</summary>
+                  <div class="collapse-content space-y-2 text-sm text-base-content/60">
+                    <p>O uso é medido pela última autenticação bem-sucedida. Esse registro não indica se o programa está online. Chaves sem histórico de uso ficam fora de A vencer e Sem uso.</p>
+                    <p>As renovações estimadas contam uma ocorrência por HWID e produto na loja, com base nas ativações registradas. O HWID pode mudar ou ser compartilhado. A estimativa não confirma identidade nem pagamento.</p>
+                  </div>
+                </details>
               </div>
-
-              <p class="text-xs leading-relaxed text-base-content/40 mt-5">O uso considera a última autenticação bem-sucedida, não indica se o programa está online. Chaves sem histórico de uso não aparecem nos alertas de renovação prioritária e possível abandono. A estimativa de renovação usa as ativações e os HWIDs registrados.</p>
             </div>
 
             <!-- Finanças -->
@@ -1138,7 +1187,7 @@
   <script defer src="revendas/keys-create.js"></script>
   <script defer src="revendas/keys-list.js?v=daisyui4"></script>
   <script defer src="revendas/key-actions.js?v=20261130"></script>
-  <script defer src="revendas/insights.js"></script>
+  <script defer src="revendas/insights.js?v=insights-1"></script>
   <script defer src="revendas/finance.js?v=daisyui4"></script>
   <script defer src="revendas/panel.js?v=daisyui4"></script>
 </body>
