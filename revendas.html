@@ -15,9 +15,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="revendas/tailwind-config.js"></script>
-  <link href="revendas/appearance.css?v=2027" rel="stylesheet" />
+  <link href="revendas/appearance.css" rel="stylesheet" />
   <link href="revendas/customizer.css" rel="stylesheet" />
-  <link href="revendas/panel.css?v=2027" rel="stylesheet" />
+  <link href="revendas/panel.css" rel="stylesheet" />
 </head>
 
 <body class="min-h-screen bg-base-200">
@@ -37,13 +37,14 @@
   <div id="loginGate" class="hidden fixed inset-0 z-[10000] flex items-center justify-center p-6 bg-base-300">
     <div class="card bg-base-100 border border-base-content/20 w-full max-w-md shadow-2xl">
       <div class="card-body">
-        <p class="display text-xl font-bold tracking-tight mb-2">Ring<span class="text-brand">0</span>x</p>
-        <h1 class="panel-section-title">Acesso de revendedores</h1>
+        <div class="mono text-[9px] font-bold uppercase tracking-[0.14em] text-brand mb-2">acesso · reseller</div>
+        <h2 class="display text-3xl font-extrabold uppercase tracking-tighter mb-1">Ring<span
+            class="text-brand">0</span>x</h2>
         <p class="text-sm text-base-content/60 mb-6">Informe o Bearer token de admin para entrar no painel de revenda.
         </p>
         <form id="loginForm">
           <div class="form-control mb-4">
-            <label for="loginToken" class="label">
+            <label class="label">
               <span class="label-text mono text-[10px] font-bold uppercase tracking-wider">Bearer token</span>
             </label>
             <input id="loginToken" type="password" autocomplete="off" placeholder="Cole o token aqui"
@@ -60,16 +61,16 @@
   <div id="appShell" class="hidden flex flex-col h-screen min-h-0">
 
     <!-- Cabeçalho -->
-    <header id="panelHeader" class="navbar bg-base-100 border-b border-base-content/10">
-      <div id="panelBrand" class="flex items-center gap-3">
+    <div class="navbar bg-base-100 border-b border-base-content/10 px-4 md:px-6 min-h-16 gap-3">
+      <button id="sidebarToggle" type="button" aria-controls="pricingSidebar"
+        aria-expanded="false" class="btn btn-sm btn-outline lg:hidden">Preços e saldo</button>
+      <div id="panelBrand" class="flex items-center gap-3 min-w-0 flex-1 sm:flex-none">
         <img id="panelLogo" class="hidden" alt="" referrerpolicy="no-referrer" />
-        <div class="min-w-0">
-          <h1 id="panelStoreName" class="display text-2xl font-bold tracking-tight">Ring<span class="text-brand">0</span>x</h1>
-          <p id="panelSubtitle" class="text-xs text-base-content/60 font-medium">Painel de revenda · chaves de acesso</p>
-        </div>
+        <h1 id="panelStoreName" class="hidden sm:block display text-2xl font-extrabold uppercase tracking-tighter">Ring<span class="text-brand">0</span>x
+        </h1>
       </div>
-      <div class="panel-header-actions">
-        <span id="panelSeasonGreeting" class="hidden">Boas festas</span>
+      <p id="panelSubtitle" class="text-xs text-base-content/60 font-medium hidden sm:block">Painel de revenda · chaves de acesso</p>
+      <div class="ml-auto flex items-center gap-2 shrink-0">
         <button type="button" id="btnPanelCustomize" class="btn btn-sm btn-ghost">Personalizar</button>
         <a id="panelSupport" class="hidden btn btn-sm btn-ghost" target="_blank" rel="noopener noreferrer">Suporte</a>
         <button id="btnLogout"
@@ -82,129 +83,21 @@
           Sair
         </button>
       </div>
-    </header>
+    </div>
 
     <input id="token" type="hidden" value="" />
-
-    <nav id="panelTabs" aria-label="Painel de revendas">
-      <div class="tabs" role="tablist" aria-label="Seções do painel">
-        <button type="button" class="tab tab-active" id="tab-admin" role="tab" aria-controls="panel-admin" aria-selected="true">Gerar chaves</button>
-        <button type="button" class="tab" id="tab-list" role="tab" aria-controls="panel-list" aria-selected="false" tabindex="-1">Minhas chaves</button>
-        <button type="button" class="tab" id="tab-insights" role="tab" aria-controls="panel-insights" aria-selected="false" tabindex="-1">Insights</button>
-        <button type="button" class="tab" id="tab-finance" role="tab" aria-controls="panel-finance" aria-selected="false" tabindex="-1">Finanças</button>
-      </div>
-      <div class="panel-nav-actions">
-        <button id="sidebarToggle" type="button" aria-controls="pricingSidebar"
-          aria-expanded="false" class="btn btn-sm btn-outline lg:hidden">Saldo e preços</button>
-        <div class="dropdown dropdown-end">
-          <button type="button" class="btn btn-sm btn-ghost gap-1">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-              stroke="currentColor" class="w-4 h-4">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M11.42 15.17 17.25 21A2.652 2.652 0 0 0 21 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 1 1-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 0 0 4.486-6.336l-3.276 3.277a3.004 3.004 0 0 1-2.25-2.25l3.276-3.276a4.5 4.5 0 0 0-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437 1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008Z" />
-            </svg>
-            Ferramentas
-          </button>
-          <ul tabindex="0"
-            class="dropdown-content menu bg-base-200 border border-base-content/10 rounded-box z-[1] w-52 p-2 shadow-lg mt-2">
-            <li><button type="button" data-open-dialog="modalRevoke">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                  stroke="currentColor" class="w-4 h-4 text-error">
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
-                </svg>
-                Revogar
-              </button></li>
-            <li id="menuItemDelete" class="hidden"><button type="button" data-open-dialog="modalDelete">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                  stroke="currentColor" class="w-4 h-4 text-error">
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                </svg>
-                Deletar
-              </button></li>
-            <li id="menuItemTransfer" class="hidden"><button type="button" data-open-dialog="modalTransfer">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                  stroke="currentColor" class="w-4 h-4 text-info">
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-9L21 3m0 0-4.5 4.5M21 3H7.5" />
-                </svg>
-                Transferir
-              </button></li>
-            <li id="menuItemManualFinance" class="hidden"><button type="button" id="btnOpenManualFinance">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                  stroke="currentColor" class="w-4 h-4 text-success">
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M12 6v12m6-6H6m15 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                </svg>
-                Entrada financeira
-              </button></li>
-            <li><button type="button" data-open-dialog="modalResetHwid">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                  stroke="currentColor" class="w-4 h-4 text-warning">
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182" />
-                </svg>
-                Resetar HWID
-              </button></li>
-            <li><button type="button" data-open-dialog="modalFreeze">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-                  stroke="currentColor" class="w-4 h-4 text-warning">
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
-                </svg>
-                Congelar em Lote
-              </button></li>
-          </ul>
-        </div>
-      </div>
-    </nav>
 
     <!-- Layout do painel -->
     <div id="mainLayout" class="flex flex-1 min-h-0 overflow-hidden">
 
       <!-- Preços e saldo -->
       <aside id="pricingSidebar"
-        class="bg-base-300 border-r border-base-content/10 overflow-y-auto flex-col p-4 hidden lg:flex">
-
-        <section id="panelBalance" class="card bg-base-200 border border-base-content/10" aria-labelledby="panelBalanceTitle">
-          <h2 id="panelBalanceTitle" class="panel-sidebar-title">Saldo devedor</h2>
-          <p id="debtValue" class="display panel-debt-value text-error">R$ 0,00</p>
-          <p id="debtStatusLabel" class="mb-3 text-xs text-base-content/60" role="status">Aguardando...</p>
-
-          <div id="debtDeadlineWrap" class="hidden flex flex-wrap items-center justify-between gap-1 border-t border-base-content/10 pt-2 mb-3 text-xs">
-            <span class="text-base-content/60">Bloqueio em</span>
-            <span id="debtCountdown" role="timer" aria-live="off" class="mono font-semibold text-warning whitespace-nowrap">—</span>
-          </div>
-
-          <div class="join w-full mb-2" id="paySeg">
-            <button id="btnMethodPix"
-              class="join-item btn btn-sm btn-brand">PIX</button>
-            <button id="btnMethodCredit"
-              class="join-item btn btn-sm btn-neutral">Cartão</button>
-          </div>
-
-          <div id="cpfWrap" class="mb-2">
-            <input id="pixCpf" type="text" aria-label="CPF para o Pix" placeholder="Seu CPF para o Pix"
-              class="input input-bordered input-sm w-full" />
-            <input id="pixCoupon" type="hidden" value="" />
-            <button id="btnPixCoupon" type="button" aria-haspopup="dialog" aria-controls="modalPixCoupon"
-              class="btn btn-ghost btn-sm w-full text-brand mt-1">Adicionar cupom</button>
-          </div>
-
-          <button class="btn btn-brand btn-sm w-full" id="btnPayDebt" disabled>Pagar
-            Saldo</button>
-          <p id="paymentAmountSummary" class="hidden text-xs text-base-content/70 mt-2" role="status"></p>
-
-          <div id="qrWrap" class="hidden mt-3 bg-white p-3 text-center border border-base-content/20">
-            <div id="qrImg" class="flex justify-center mb-2"></div>
-            <button id="btnCopyPix" class="btn btn-sm btn-brand w-full font-bold">Copiar Código PIX</button>
-          </div>
-        </section>
+        class="w-[268px] bg-base-300 border-r border-base-content/10 overflow-y-auto flex flex-col gap-3 p-4 hidden lg:flex">
 
         <!-- Seleção de produto -->
-        <section aria-labelledby="panelPricesTitle">
-          <h2 id="panelPricesTitle" class="panel-sidebar-title"><label for="prodSelect">Preços por chave</label></h2>
+        <div>
+          <div class="mono text-[9px] font-bold uppercase tracking-[0.14em] text-base-content/60 mb-2.5">Revenda · por
+            key</div>
           <select id="prodSelect"
             class="select select-bordered select-sm w-full mb-2">
             <option value="PB">PB</option>
@@ -263,42 +156,83 @@
             </li>
           </ul>
 
-          <details id="panelPriceCalculator" class="border border-base-content/10 bg-base-200 mt-2">
-            <summary class="cursor-pointer text-sm font-medium">Calcular por quantidade</summary>
-            <div class="panel-calculator-content">
-              <div class="flex items-center justify-between mb-2">
-                <span class="text-xs text-base-content/60">Calcular para</span>
-                <div class="join">
-                  <button id="btnCalcDecrease" class="join-item btn btn-xs btn-outline">−</button>
-                  <span class="join-item btn btn-xs btn-disabled mono font-semibold" id="calcQtyVal">1</span>
-                  <button id="btnCalcIncrease" class="join-item btn btn-xs btn-outline">+</button>
-                </div>
-              </div>
-              <div class="flex flex-col gap-1">
-                <div class="flex justify-between">
-                  <span class="text-[11px] text-base-content/60">Diária</span>
-                  <span class="mono text-[11px] text-brand font-medium" id="calcDiaria">—</span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-[11px] text-base-content/60">Semanal</span>
-                  <span class="mono text-[11px] text-brand font-medium" id="calcSemanal">—</span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-[11px] text-base-content/60">Mensal</span>
-                  <span class="mono text-[11px] text-brand font-medium" id="calcMensal">—</span>
-                </div>
-                <div class="flex justify-between">
-                  <span class="text-[11px] text-base-content/60">Trimestral</span>
-                  <span class="mono text-[11px] text-brand font-medium" id="calcTrimestral">—</span>
-                </div>
-                <div class="flex justify-between annual-plan">
-                  <span class="text-[11px] text-base-content/60">Anual</span>
-                  <span class="mono text-[11px] text-brand font-medium" id="calcAnual">—</span>
-                </div>
+          <!-- Calculadora -->
+          <div class="card bg-base-200 border border-base-content/10 mt-2 p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs text-base-content/60">Calcular para</span>
+              <div class="join">
+                <button id="btnCalcDecrease" class="join-item btn btn-xs btn-outline">−</button>
+                <span class="join-item btn btn-xs btn-disabled mono font-semibold" id="calcQtyVal">1</span>
+                <button id="btnCalcIncrease" class="join-item btn btn-xs btn-outline">+</button>
               </div>
             </div>
-          </details>
-        </section>
+            <div class="flex flex-col gap-1">
+              <div class="flex justify-between">
+                <span class="text-[11px] text-base-content/60">Diária</span>
+                <span class="mono text-[11px] text-brand font-medium" id="calcDiaria">—</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-[11px] text-base-content/60">Semanal</span>
+                <span class="mono text-[11px] text-brand font-medium" id="calcSemanal">—</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-[11px] text-base-content/60">Mensal</span>
+                <span class="mono text-[11px] text-brand font-medium" id="calcMensal">—</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-[11px] text-base-content/60">Trimestral</span>
+                <span class="mono text-[11px] text-brand font-medium" id="calcTrimestral">—</span>
+              </div>
+              <div class="flex justify-between annual-plan">
+                <span class="text-[11px] text-base-content/60">Anual</span>
+                <span class="mono text-[11px] text-brand font-medium" id="calcAnual">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider my-1"></div>
+
+        <!-- Saldo devedor -->
+        <div>
+          <div class="mono text-[9px] font-bold uppercase tracking-[0.14em] text-base-content/60 mb-2.5">Meu Saldo
+            Devedor</div>
+          <div class="card bg-base-200 border border-base-content/10 p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs" id="debtStatusLabel">Aguardando...</span>
+              <span class="mono font-semibold text-error" id="debtValue">R$ 0,00</span>
+            </div>
+
+            <div id="debtDeadlineWrap" class="hidden flex flex-wrap items-center justify-between gap-1 border-t border-base-content/10 pt-2 mb-3 text-xs">
+              <span class="text-base-content/60">Bloqueio em</span>
+              <span id="debtCountdown" role="timer" aria-live="off" class="mono font-semibold text-warning whitespace-nowrap">—</span>
+            </div>
+
+            <div class="join w-full mb-2" id="paySeg">
+              <button id="btnMethodPix"
+                class="join-item btn btn-sm btn-brand">PIX</button>
+              <button id="btnMethodCredit"
+                class="join-item btn btn-sm btn-neutral">Cartão</button>
+            </div>
+
+            <div id="cpfWrap" class="mb-2">
+              <input id="pixCpf" type="text" placeholder="Seu CPF para o PIX"
+                class="input input-bordered input-sm w-full" />
+              <input id="pixCoupon" type="hidden" value="" />
+              <button id="btnPixCoupon" type="button" aria-haspopup="dialog" aria-controls="modalPixCoupon"
+                class="btn btn-ghost btn-sm w-full text-brand mt-1">Adicionar cupom</button>
+            </div>
+
+            <button class="btn btn-brand btn-sm w-full" id="btnPayDebt" disabled>Pagar
+              Saldo</button>
+            <p id="paymentAmountSummary" class="hidden text-xs text-base-content/70 mt-2" role="status"></p>
+
+            <div id="qrWrap" class="hidden mt-3 bg-white p-3 text-center border border-base-content/20">
+              <div id="qrImg" class="flex justify-center mb-2"></div>
+              <button id="btnCopyPix" class="btn btn-sm btn-brand w-full font-bold">Copiar Código PIX</button>
+            </div>
+          </div>
+        </div>
 
         <!-- Download Loader -->
         <div class="mt-auto mb-2">
@@ -319,21 +253,117 @@
       <div id="contentArea" class="flex-1 min-w-0 flex flex-col min-h-0 bg-base-200">
 
         <div id="contentScroller" class="flex-1 min-h-0 overflow-y-auto">
-          <main id="mainContent" class="mx-auto w-full">
+          <main id="mainContent" class="p-6 max-w-[80%] mx-auto w-full">
+
+            <!-- Navegação -->
+            <div id="panelTabs" class="flex items-center mb-6 gap-3">
+              <div class="tabs tabs-boxed">
+                <a class="tab tab-active" id="tab-admin">Gerar</a>
+                <a class="tab" id="tab-list">Listar</a>
+                <a class="tab" id="tab-insights">Insights</a>
+                <a class="tab" id="tab-finance">Finanças</a>
+              </div>
+              <div class="dropdown dropdown-end ml-auto">
+                <div tabindex="0" role="button" class="btn btn-sm btn-outline gap-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                    stroke="currentColor" class="w-4 h-4">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M11.42 15.17 17.25 21A2.652 2.652 0 0 0 21 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 1 1-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 0 0 4.486-6.336l-3.276 3.277a3.004 3.004 0 0 1-2.25-2.25l3.276-3.276a4.5 4.5 0 0 0-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437 1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008Z" />
+                  </svg>
+                  Ferramentas
+                </div>
+                <ul tabindex="0"
+                  class="dropdown-content menu bg-base-200 border border-base-content/10 rounded-box z-[1] w-52 p-2 shadow-lg mt-2">
+                  <li><a data-open-dialog="modalRevoke">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="w-4 h-4 text-error">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                      </svg>
+                      Revogar
+                    </a></li>
+                  <li id="menuItemDelete" class="hidden"><a data-open-dialog="modalDelete">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="w-4 h-4 text-error">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                      </svg>
+                      Deletar
+                    </a></li>
+                  <li id="menuItemTransfer" class="hidden"><a data-open-dialog="modalTransfer">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="w-4 h-4 text-info">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-9L21 3m0 0-4.5 4.5M21 3H7.5" />
+                      </svg>
+                      Transferir
+                    </a></li>
+                  <li id="menuItemManualFinance" class="hidden"><a id="btnOpenManualFinance">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="w-4 h-4 text-success">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M12 6v12m6-6H6m15 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                      </svg>
+                      Entrada financeira
+                    </a></li>
+                  <li><a data-open-dialog="modalResetHwid">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="w-4 h-4 text-warning">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182" />
+                      </svg>
+                      Resetar HWID
+                    </a></li>
+                  <li><a data-open-dialog="modalFreeze">
+                      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                        stroke="currentColor" class="w-4 h-4 text-warning">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+                      </svg>
+                      Congelar em Lote
+                    </a></li>
+                </ul>
+              </div>
+            </div>
 
             <!-- Criação de chaves -->
-            <div id="panel-admin" role="tabpanel" aria-labelledby="tab-admin" tabindex="0" class="block">
+            <div id="panel-admin" class="block">
 
-              <header class="panel-section-heading">
-                <h2 class="panel-section-title">Gerar chaves</h2>
-              </header>
-              <div id="createCard" class="card bg-base-100 border border-base-content/10 shadow-xl">
+              <div id="createCard" class="card bg-base-100 border border-base-content/10 shadow-xl mb-4">
                 <div class="card-body">
 
-                  <div id="createFields" class="grid gap-3">
+                  <div class="mb-4 space-y-3">
+                    <fieldset>
+                      <legend class="mono text-[10px] font-bold uppercase tracking-wider text-base-content/60">Prefixo da chave</legend>
+                      <div class="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+                        <label class="flex cursor-pointer items-center gap-2 text-sm">
+                          <input id="createStorePrefix" type="radio" name="createPrefixMode" class="radio radio-sm" checked />
+                          Prefixo do produto
+                        </label>
+                        <label class="flex cursor-pointer items-center gap-2 text-sm">
+                          <input id="createCustomPrefix" type="radio" name="createPrefixMode" class="radio radio-sm" aria-controls="createPrefixField" />
+                          Prefixo personalizado
+                        </label>
+                      </div>
+                    </fieldset>
+                    <div id="createPrefixField" class="form-control hidden">
+                      <label for="createPrefix" class="label"><span class="label-text text-xs">Prefixo personalizado</span></label>
+                      <input id="createPrefix" type="text" maxlength="243" disabled autocomplete="off" spellcheck="false"
+                        placeholder="Ex.: SCRIPT-IA" aria-describedby="createPrefixHelp"
+                        class="input input-bordered w-full mono uppercase" />
+                      <p id="createPrefixHelp" class="mt-1 text-xs text-base-content/60">Use letras e números. Separe as partes com hífens.</p>
+                    </div>
+                    <div class="rounded-lg border border-base-content/10 bg-base-200 px-3 py-2">
+                      <p class="text-xs text-base-content/60">Prévia da chave</p>
+                      <code id="createKeyPreview" class="mt-1 block break-all mono text-sm" aria-live="polite">Selecione a duração</code>
+                      <p class="mt-1 text-xs text-base-content/60">O sufixo aleatório é gerado na criação.</p>
+                    </div>
+                  </div>
+
+                  <div id="createFields" class="grid grid-cols-3 gap-3 mb-4">
                     <div class="form-control">
-                      <label for="createDays" class="label">
-                        <span class="label-text text-sm font-medium">Duração</span>
+                      <label class="label">
+                        <span class="label-text mono text-[10px] font-bold uppercase tracking-wider">Duração</span>
                       </label>
                       <select id="createDays" class="select select-bordered w-full">
                         <option value="">Selecione...</option>
@@ -347,8 +377,8 @@
                       <p id="createTestDurationNote" class="hidden mt-1 text-xs text-base-content/60">As 3 horas começam na primeira ativação.</p>
                     </div>
                     <div class="form-control">
-                      <label for="createProduct" class="label">
-                        <span class="label-text text-sm font-medium">Produto</span>
+                      <label class="label">
+                        <span class="label-text mono text-[10px] font-bold uppercase tracking-wider">Produto</span>
                       </label>
                       <select id="createProduct" class="select select-bordered w-full">
                         <option value="">Selecione...</option>
@@ -360,130 +390,59 @@
                       </select>
                     </div>
                     <div class="form-control">
-                      <label for="createQty" class="label">
-                        <span class="label-text text-sm font-medium">Quantidade</span>
+                      <label class="label">
+                        <span class="label-text mono text-[10px] font-bold uppercase tracking-wider">Quantidade</span>
                       </label>
                       <input id="createQty" type="number" min="1" max="100" value="1"
                         class="input input-bordered w-full" />
                     </div>
                   </div>
 
-                  <div class="panel-prefix-config">
-                    <div class="space-y-3">
-                      <fieldset>
-                        <legend class="mono text-[10px] font-bold uppercase tracking-wider text-base-content/60">Prefixo da chave</legend>
-                        <div class="mt-2 flex flex-wrap gap-x-4 gap-y-2">
-                          <label class="flex cursor-pointer items-center gap-2 text-sm">
-                            <input id="createStorePrefix" type="radio" name="createPrefixMode" class="radio radio-sm" checked />
-                            Prefixo do produto
-                          </label>
-                          <label class="flex cursor-pointer items-center gap-2 text-sm">
-                            <input id="createCustomPrefix" type="radio" name="createPrefixMode" class="radio radio-sm" aria-controls="createPrefixField" />
-                            Prefixo personalizado
-                          </label>
-                        </div>
-                      </fieldset>
-                      <div id="createPrefixField" class="form-control hidden">
-                        <label for="createPrefix" class="label"><span class="label-text text-xs">Prefixo personalizado</span></label>
-                        <input id="createPrefix" type="text" maxlength="243" disabled autocomplete="off" spellcheck="false"
-                          placeholder="Ex.: SCRIPT-IA" aria-describedby="createPrefixHelp"
-                          class="input input-bordered w-full mono uppercase" />
-                        <p id="createPrefixHelp" class="mt-1 text-xs text-base-content/60">Use letras e números. Separe as partes com hífens.</p>
+                  <div class="alert bg-base-200 border border-base-content/20 mb-4">
+                    <div class="w-full min-w-0">
+                      <div class="flex items-center justify-between gap-3">
+                        <span class="text-sm text-base-content/60">Custo total</span>
+                        <span class="mono text-xl font-semibold text-brand" id="createCost">—</span>
                       </div>
-                    </div>
-                    <div class="rounded-lg border border-base-content/10 bg-base-200 px-3 py-2">
-                      <p class="text-xs text-base-content/60">Prévia da chave</p>
-                      <code id="createKeyPreview" class="mt-1 block break-all mono text-sm" aria-live="polite">Selecione a duração</code>
-                      <p class="mt-1 text-xs text-base-content/60">O sufixo aleatório é gerado na criação.</p>
+                      <div id="blackFridayBanner"
+                        class="hidden mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border-l-2 border-brand bg-brand/10 px-3 py-1.5 text-xs">
+                        <p class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                          <strong class="display">Black Friday</strong>
+                          <span class="text-base-content/70">Planos de 1, 7, 30 e 90 dias</span>
+                        </p>
+                        <strong class="whitespace-nowrap mono text-brand">30% OFF</strong>
+                      </div>
                     </div>
                   </div>
 
-                  <div class="panel-create-footer">
-                    <div class="alert panel-create-total">
-                      <div class="w-full min-w-0">
-                        <div class="flex items-center justify-between gap-3">
-                          <span class="text-sm text-base-content/60">Custo total</span>
-                          <span class="mono text-xl font-semibold text-brand" id="createCost">—</span>
-                        </div>
-                        <div id="blackFridayBanner"
-                          class="hidden mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border-l-2 border-brand bg-brand/10 px-3 py-1.5 text-xs">
-                          <p class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                            <strong class="display">Black Friday</strong>
-                            <span class="text-base-content/70">Planos de 1, 7, 30 e 90 dias</span>
-                          </p>
-                          <strong class="whitespace-nowrap mono text-brand">30% OFF</strong>
-                        </div>
-                      </div>
-                    </div>
-
-                    <button class="btn btn-brand font-bold" id="btnCreate">Revisar criação</button>
-                  </div>
+                  <button class="btn btn-brand w-full font-bold" id="btnCreate">Revisar criação</button>
                   <button class="btn btn-success w-full font-bold hidden" id="btnCopyCreated">Copiar chaves geradas</button>
 
                 </div>
               </div>
 
-              <!-- Billing policy: native disclosure, collapsed by default. -->
-              <details id="billingNotice" class="border border-base-content/10 bg-base-100">
-                <summary class="cursor-pointer min-h-[44px] py-2 text-brand">
-                  <span class="display text-sm font-bold tracking-tight text-base-content">Política de cobrança e uso</span>
-                  <span class="block text-xs text-base-content/60 mt-1">Consulte as regras de chaves, prazos, pagamentos e finanças.</span>
-                </summary>
-                <div class="mt-4 max-h-[45vh] overflow-y-auto overscroll-contain pr-2" tabindex="0" role="region" aria-label="Regras de cobrança e uso">
-                  <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm text-base-content/60 leading-relaxed">
-                    <section aria-labelledby="billingCreationTitle">
-                      <h3 id="billingCreationTitle" class="font-semibold text-base-content mb-2">Criação e valor da chave</h3>
-                      <p>Cada chave comercial gera um débito pelo preço da sua loja, produto e duração naquele momento. A cobrança não depende de venda, ativação ou uso pelo cliente.</p>
-                      <p class="mt-2">Não ativar, deixar expirar, congelar ou revogar uma chave não cancela o débito. Alterações futuras de preço não recalculam o valor já registrado.</p>
-                    </section>
-                    <section aria-labelledby="billingDeadlineTitle">
-                      <h3 id="billingDeadlineTitle" class="font-semibold text-base-content mb-2">Prazo de 5 dias corridos</h3>
-                      <p>O prazo para pagar começa na criação de cada chave com débito, inclusive em fins de semana e feriados. Novas chaves não renovam o prazo das anteriores.</p>
-                      <p class="mt-2">O contador do saldo devedor acompanha a chave pendente mais antiga. Basta uma dívida ultrapassar 5 dias para o bloqueio financeiro entrar em vigor na loja.</p>
-                    </section>
-                    <section aria-labelledby="billingBlockTitle">
-                      <h3 id="billingBlockTitle" class="font-semibold text-base-content mb-2">O que acontece no atraso</h3>
-                      <p>O bloqueio afeta a ativação e a validação das chaves da loja, mesmo as que já foram pagas. Também impede criar, revogar, resetar HWID e descongelar chaves.</p>
-                      <p class="mt-2">O bloqueio financeiro não pausa a validade nem repõe os dias sem acesso. Quando não houver mais dívida vencida, ele deixa de se aplicar; chaves expiradas, revogadas ou congeladas manualmente continuam com suas próprias restrições.</p>
-                    </section>
-                    <section aria-labelledby="billingPaymentTitle">
-                      <h3 id="billingPaymentTitle" class="font-semibold text-base-content mb-2">Pagamento e baixa do saldo</h3>
-                      <p>O pagamento pelo painel reúne todo o saldo pendente no momento da geração, e não apenas as dívidas vencidas. Gerar um QR Code ou abrir o checkout não quita a cobrança: é necessária a confirmação do pagamento pelo provedor. Cupons são opcionais e exclusivos do Pix: reduzem o valor a pagar e, após a confirmação, quitam as chaves incluídas na cobrança. Não se aplicam à baixa manual.</p>
-                      <p class="mt-2">A baixa cobre as chaves incluídas naquele pagamento. Chaves criadas depois geram novas pendências. Após a confirmação, atualize o saldo no painel para conferir a regularização.</p>
-                    </section>
-                    <section aria-labelledby="billingUsageTitle">
-                      <h3 id="billingUsageTitle" class="font-semibold text-base-content mb-2">Validade, congelamento e HWID</h3>
-                      <p>A validade começa na primeira ativação, quando a chave é vinculada ao dispositivo. Resetar o HWID permite uma nova vinculação, sem reiniciar a validade.</p>
-                      <p class="mt-2">O congelamento manual é diferente do bloqueio financeiro: ao descongelar, o período pausado é acrescentado ao vencimento. A dívida mantém seu prazo original. O descongelamento em lote afeta apenas as chaves congeladas em lote daquele produto.</p>
-                    </section>
-                    <section aria-labelledby="billingTestKeysTitle">
-                      <h3 id="billingTestKeysTitle" class="font-semibold text-base-content mb-2">Chaves de teste</h3>
-                      <p>As chaves de teste são emitidas pela administração e não geram cobrança. A validade é de <strong class="text-base-content">exatamente 3 horas corridas a partir da primeira ativação</strong>.</p>
-                      <p class="mt-2">O prazo corre continuamente até o vencimento. Chaves de teste não podem ser congeladas. Para continuar usando após o vencimento, é preciso adquirir um plano.</p>
-                    </section>
-                    <section aria-labelledby="billingFinanceTitle">
-                      <h3 id="billingFinanceTitle" class="font-semibold text-base-content mb-2">Como ler as finanças</h3>
-                      <p>A aba Finanças reúne os pagamentos de chaves registrados para a loja e os lançamentos manuais da administração no período selecionado, pelas datas do servidor em UTC.</p>
-                      <p class="mt-2">A quantidade de pagamentos não é a quantidade de chaves. Esses valores não representam as vendas ou o lucro da sua revenda. Por padrão, o lançamento manual não quita dívidas. A administração pode optar pela quitação integral, desde que o valor corresponda exatamente ao saldo pendente da loja.</p>
-                    </section>
-                  </div>
-                </div>
-              </details>
             </div>
 
             <!-- Lista de chaves -->
-            <div id="panel-list" role="tabpanel" aria-labelledby="tab-list" tabindex="0" class="hidden">
-              <header class="panel-section-heading">
-                <h2 class="panel-section-title">Minhas chaves</h2>
-                <button class="btn btn-neutral btn-sm" id="btnList">Atualizar lista</button>
-              </header>
+            <div id="panel-list" class="hidden">
+
               <div class="card bg-base-100 border border-base-content/10 shadow-xl">
                 <div class="card-body">
 
-                  <div id="filterBar" class="flex flex-wrap items-center gap-2">
-                    <input id="filterSearch" type="text" aria-label="Buscar por chave ou HWID" placeholder="Buscar por chave ou HWID"
+                  <div id="listActions" class="flex flex-wrap gap-2 mb-4">
+                    <button class="btn btn-neutral" id="btnList">Atualizar lista</button>
+                    <button id="btnRevokeSelected" class="btn btn-outline btn-error">Revogar selecionada</button>
+                    <button id="btnDeleteSelected" class="btn btn-outline btn-error hidden">Deletar selecionada</button>
+                    <button id="btnTransferSelected" class="btn btn-outline btn-info hidden">Transferir selecionada</button>
+                    <button id="btnResetSelectedHwid" class="btn btn-outline btn-warning">Reset HWID da
+                      selecionada</button>
+                    <button id="btnCopyAllKeys" class="btn btn-outline btn-success">Copiar todas as chaves</button>
+                  </div>
+
+                  <div id="filterBar" class="flex flex-wrap items-center gap-2 mb-4">
+                    <input id="filterSearch" type="text" placeholder="Buscar por key ou HWID..."
                       class="input input-bordered input-sm mono flex-1 w-40 min-w-[160px]" />
-                    <select id="filterStatus" aria-label="Filtrar por status" class="select select-bordered select-sm">
+                    <select id="filterStatus" class="select select-bordered select-sm">
                       <option value="">Todos os status</option>
                       <option value="ativa">Ativa</option>
                       <option value="congelada">Congelada</option>
@@ -491,7 +450,7 @@
                       <option value="inativa">Inativa</option>
                       <option value="revogada">Revogada</option>
                     </select>
-                    <select id="filterProduct" aria-label="Filtrar por produto" class="select select-bordered select-sm">
+                    <select id="filterProduct" class="select select-bordered select-sm">
                       <option value="">Todos os produtos</option>
                       <option value="PB">PB</option>
                       <option value="FAIRLIGHT">Fairlight</option>
@@ -510,15 +469,6 @@
                     </select>
                     <button id="btnClearKeyFilters" class="btn btn-ghost btn-sm text-base-content/50">Limpar</button>
                     <span class="mono text-[10px] text-base-content/40 ml-auto" id="filterCount"></span>
-                  </div>
-
-                  <div id="listActions" class="flex flex-wrap gap-2" role="group" aria-label="Ações da lista">
-                    <button id="btnRevokeSelected" class="btn btn-sm btn-outline btn-error">Revogar selecionada</button>
-                    <button id="btnDeleteSelected" class="btn btn-sm btn-outline btn-error hidden">Deletar selecionada</button>
-                    <button id="btnTransferSelected" class="btn btn-sm btn-outline btn-info hidden">Transferir selecionada</button>
-                    <button id="btnResetSelectedHwid" class="btn btn-sm btn-outline btn-warning">Reset HWID da
-                      selecionada</button>
-                    <button id="btnCopyAllKeys" class="btn btn-sm btn-outline btn-success">Copiar todas as chaves</button>
                   </div>
 
                   <div id="keyContextMenu" popover="auto" role="group" aria-label="Detalhes da chave"
@@ -580,14 +530,15 @@
             </div>
 
             <!-- Insights -->
-            <div id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" tabindex="0" class="hidden" aria-busy="false">
-              <header class="panel-section-heading">
+            <div id="panel-insights" class="hidden" aria-busy="false">
+              <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
                 <div>
-                  <h2 class="panel-section-title">Insights de chaves</h2>
+                  <div class="mono text-[9px] font-bold uppercase tracking-[0.14em] text-base-content/50 mb-2">Acompanhamento da loja</div>
+                  <h2 class="display text-2xl font-bold tracking-tight">Insights de chaves</h2>
                   <p class="text-sm text-base-content/60 mt-2">Identifique oportunidades de renovação e sinais de falta de uso.</p>
                 </div>
                 <button id="btnInsights" class="btn btn-neutral btn-sm">Atualizar insights</button>
-              </header>
+              </div>
 
               <p id="insightsStatus" role="status" aria-live="polite" class="text-xs text-base-content/50 mb-4">Abra esta aba para consultar os insights da loja.</p>
               <div id="insightsLoading" class="hidden flex items-center gap-3 rounded-2xl border border-base-content/10 bg-base-100 p-6 mb-4">
@@ -650,12 +601,13 @@
             </div>
 
             <!-- Finanças -->
-            <div id="panel-finance" role="tabpanel" aria-labelledby="tab-finance" tabindex="0" class="hidden">
+            <div id="panel-finance" class="hidden">
               <div class="card bg-base-100 border border-base-content/10 shadow-xl">
                 <div class="card-body gap-6">
                   <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
-                      <h2 class="panel-section-title">Finanças da loja</h2>
+                      <div class="mono text-[9px] font-bold uppercase tracking-[0.14em] text-base-content/50 mb-2">Visão financeira</div>
+                      <h2 class="display text-2xl font-bold tracking-tight">Finanças da loja</h2>
                       <p class="text-sm text-base-content/60 mt-1">Acompanhe a geração de chaves e os pagamentos desta loja.</p>
                       <p class="text-xs text-base-content/50 mt-3">Primeiro pagamento registrado: <span id="financeFirstPayment" class="font-semibold text-base-content/80">Aguardando consulta</span></p>
                       <p class="text-xs text-base-content/50 mt-1">Loja ativa há: <span id="financeStoreAge" class="font-semibold text-base-content/80">Aguardando consulta</span></p>
@@ -761,6 +713,53 @@
 
           </main>
         </div>
+
+        <!-- Billing policy: native disclosure, collapsed by default. -->
+        <details id="billingNotice" class="border-t border-base-content/10 p-6 bg-base-300 shrink-0">
+          <summary class="cursor-pointer min-h-[44px] py-2 text-brand">
+            <span class="display text-sm font-bold tracking-tight text-base-content">Política de cobrança e uso</span>
+            <span class="block text-xs text-base-content/60 mt-1">Consulte as regras de chaves, prazos, pagamentos e finanças.</span>
+          </summary>
+          <div class="mt-4 max-h-[45vh] overflow-y-auto overscroll-contain pr-2" tabindex="0" role="region" aria-label="Regras de cobrança e uso">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm text-base-content/60 leading-relaxed">
+              <section aria-labelledby="billingCreationTitle">
+                <h3 id="billingCreationTitle" class="font-semibold text-base-content mb-2">Criação e valor da chave</h3>
+                <p>Cada chave comercial gera um débito pelo preço da sua loja, produto e duração naquele momento. A cobrança não depende de venda, ativação ou uso pelo cliente.</p>
+                <p class="mt-2">Não ativar, deixar expirar, congelar ou revogar uma chave não cancela o débito. Alterações futuras de preço não recalculam o valor já registrado.</p>
+              </section>
+              <section aria-labelledby="billingDeadlineTitle">
+                <h3 id="billingDeadlineTitle" class="font-semibold text-base-content mb-2">Prazo de 5 dias corridos</h3>
+                <p>O prazo para pagar começa na criação de cada chave com débito, inclusive em fins de semana e feriados. Novas chaves não renovam o prazo das anteriores.</p>
+                <p class="mt-2">O contador do saldo devedor acompanha a chave pendente mais antiga. Basta uma dívida ultrapassar 5 dias para o bloqueio financeiro entrar em vigor na loja.</p>
+              </section>
+              <section aria-labelledby="billingBlockTitle">
+                <h3 id="billingBlockTitle" class="font-semibold text-base-content mb-2">O que acontece no atraso</h3>
+                <p>O bloqueio afeta a ativação e a validação das chaves da loja, mesmo as que já foram pagas. Também impede criar, revogar, resetar HWID e descongelar chaves.</p>
+                <p class="mt-2">O bloqueio financeiro não pausa a validade nem repõe os dias sem acesso. Quando não houver mais dívida vencida, ele deixa de se aplicar; chaves expiradas, revogadas ou congeladas manualmente continuam com suas próprias restrições.</p>
+              </section>
+              <section aria-labelledby="billingPaymentTitle">
+                <h3 id="billingPaymentTitle" class="font-semibold text-base-content mb-2">Pagamento e baixa do saldo</h3>
+                <p>O pagamento pelo painel reúne todo o saldo pendente no momento da geração, e não apenas as dívidas vencidas. Gerar um QR Code ou abrir o checkout não quita a cobrança: é necessária a confirmação do pagamento pelo provedor. Cupons são opcionais e exclusivos do Pix: reduzem o valor a pagar e, após a confirmação, quitam as chaves incluídas na cobrança. Não se aplicam à baixa manual.</p>
+                <p class="mt-2">A baixa cobre as chaves incluídas naquele pagamento. Chaves criadas depois geram novas pendências. Após a confirmação, atualize o saldo no painel para conferir a regularização.</p>
+              </section>
+              <section aria-labelledby="billingUsageTitle">
+                <h3 id="billingUsageTitle" class="font-semibold text-base-content mb-2">Validade, congelamento e HWID</h3>
+                <p>A validade começa na primeira ativação, quando a chave é vinculada ao dispositivo. Resetar o HWID permite uma nova vinculação, sem reiniciar a validade.</p>
+                <p class="mt-2">O congelamento manual é diferente do bloqueio financeiro: ao descongelar, o período pausado é acrescentado ao vencimento. A dívida mantém seu prazo original. O descongelamento em lote afeta apenas as chaves congeladas em lote daquele produto.</p>
+              </section>
+              <section aria-labelledby="billingTestKeysTitle">
+                <h3 id="billingTestKeysTitle" class="font-semibold text-base-content mb-2">Chaves de teste</h3>
+                <p>As chaves de teste são emitidas pela administração e não geram cobrança. A validade é de <strong class="text-base-content">exatamente 3 horas corridas a partir da primeira ativação</strong>.</p>
+                <p class="mt-2">O prazo corre continuamente até o vencimento. Chaves de teste não podem ser congeladas. Para continuar usando após o vencimento, é preciso adquirir um plano.</p>
+              </section>
+              <section aria-labelledby="billingFinanceTitle">
+                <h3 id="billingFinanceTitle" class="font-semibold text-base-content mb-2">Como ler as finanças</h3>
+                <p>A aba Finanças reúne os pagamentos de chaves registrados para a loja e os lançamentos manuais da administração no período selecionado, pelas datas do servidor em UTC.</p>
+                <p class="mt-2">A quantidade de pagamentos não é a quantidade de chaves. Esses valores não representam as vendas ou o lucro da sua revenda. Por padrão, o lançamento manual não quita dívidas. A administração pode optar pela quitação integral, desde que o valor corresponda exatamente ao saldo pendente da loja.</p>
+              </section>
+            </div>
+          </div>
+        </details>
 
       </div>
 
@@ -1132,7 +1131,7 @@
     <form method="dialog" class="modal-backdrop"><button>close</button></form>
   </dialog>
 
-  <script src="revendas/appearance.js?v=2027"></script>
+  <script src="revendas/appearance.js"></script>
   <script src="revendas/customizer-fields.js"></script>
   <script src="revendas/customizer.js"></script>
   <script defer src="revendas/api.js"></script>
@@ -1145,7 +1144,7 @@
   <script defer src="revendas/key-actions.js?v=20261130"></script>
   <script defer src="revendas/insights.js"></script>
   <script defer src="revendas/finance.js"></script>
-  <script defer src="revendas/panel.js?v=2027"></script>
+  <script defer src="revendas/panel.js"></script>
 </body>
 
 </html>
