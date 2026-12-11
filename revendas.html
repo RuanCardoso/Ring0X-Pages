@@ -718,7 +718,11 @@
                       <div class="stats stats-vertical lg:stats-horizontal bg-base-200 w-full mt-3" role="group" aria-label="Geração de chaves">
                         <div class="stat min-w-0">
                           <div class="stat-title whitespace-normal">Chaves geradas</div>
-                          <div id="financeGeneratedCount" class="stat-value display whitespace-normal break-words text-xl">0</div>
+                          <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div id="financeGeneratedCount" class="stat-value display whitespace-normal break-words text-xl">0</div>
+                            <button id="btnFinanceGeneratedKeys" type="button" class="btn btn-sm btn-outline"
+                              aria-haspopup="dialog" aria-controls="modalFinanceGeneratedKeys" disabled>Ver chaves</button>
+                          </div>
                         </div>
                         <div class="stat min-w-0">
                           <div class="stat-title whitespace-normal">Valor gerado</div>
@@ -1051,6 +1055,51 @@
     <form method="dialog" class="modal-backdrop"><button>close</button></form>
   </dialog>
 
+  <dialog id="modalFinanceGeneratedKeys" class="modal" aria-labelledby="financeGeneratedKeysTitle"
+    aria-describedby="financeGeneratedKeysPeriod">
+    <div class="modal-box w-11/12 max-w-4xl max-h-[90dvh]">
+      <h2 id="financeGeneratedKeysTitle" class="display text-xl font-bold">Chaves geradas</h2>
+      <p id="financeGeneratedKeysPeriod" class="mt-1 text-sm text-base-content/60"></p>
+
+      <div class="mt-4 flex items-center gap-2" role="status">
+        <span id="financeGeneratedKeysLoading" class="hidden loading loading-spinner loading-sm" aria-hidden="true"></span>
+        <span id="financeGeneratedKeysStatus" class="text-sm text-base-content/60"></span>
+      </div>
+      <p id="financeGeneratedKeysChanged" class="hidden alert alert-warning mt-3 text-sm">
+        A quantidade mudou desde a consulta do resumo. Atualize Finanças para conferir o novo total.
+      </p>
+      <div id="financeGeneratedKeysError" class="hidden alert alert-error mt-3">
+        <span role="alert">Não foi possível carregar as chaves deste período.</span>
+        <button id="btnFinanceGeneratedKeysRetry" type="button" class="btn btn-sm btn-outline">Tentar novamente</button>
+      </div>
+
+      <div id="financeGeneratedKeysTable" class="hidden mt-4 rounded-box border border-base-content/10 bg-base-100 overflow-hidden">
+        <div class="overflow-auto max-h-[min(var(--panel-tableMaxHeight,60vh),50dvh)]">
+          <table class="table table-sm table-pin-rows w-full md:table-fixed" aria-labelledby="financeGeneratedKeysTitle">
+            <thead class="hidden md:table-header-group">
+              <tr>
+                <th scope="col" class="w-2/5">Chave e produto</th>
+                <th scope="col">Criação (UTC)</th>
+                <th scope="col">Preço original</th>
+                <th scope="col" class="w-24"><span class="sr-only">Ações</span></th>
+              </tr>
+            </thead>
+            <tbody id="financeGeneratedKeysRows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="financeGeneratedKeysPager" class="hidden mt-4 flex flex-wrap items-center justify-between gap-2" role="group" aria-label="Páginas de chaves geradas">
+        <span id="financeGeneratedKeysPage" class="text-xs text-base-content/60"></span>
+        <div class="join">
+          <button id="btnFinanceGeneratedKeysPrevious" type="button" class="btn btn-sm btn-outline join-item">Anterior</button>
+          <button id="btnFinanceGeneratedKeysNext" type="button" class="btn btn-sm btn-outline join-item">Próxima</button>
+        </div>
+      </div>
+      <form method="dialog" class="modal-action"><button class="btn btn-sm" autofocus>Fechar</button></form>
+    </div>
+    <form method="dialog" class="modal-backdrop"><button>Fechar</button></form>
+  </dialog>
+
   <!-- Modal: Entrada financeira manual -->
   <dialog id="modalManualFinance" class="modal">
     <div class="modal-box w-11/12 max-w-lg max-h-[90dvh] overflow-y-auto" data-stop-click>
@@ -1188,7 +1237,7 @@
   <script defer src="revendas/keys-list.js?v=daisyui4"></script>
   <script defer src="revendas/key-actions.js?v=20261130"></script>
   <script defer src="revendas/insights.js?v=insights-1"></script>
-  <script defer src="revendas/finance.js?v=daisyui4"></script>
+  <script defer src="revendas/finance.js?v=generated-keys-1"></script>
   <script defer src="revendas/panel.js?v=daisyui4"></script>
 </body>
 
