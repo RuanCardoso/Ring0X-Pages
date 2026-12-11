@@ -30,14 +30,19 @@ function getFinanceRange() {
   return { startDate, endDate: end.toISOString().slice(0, 10) };
 }
 
+function formatFinanceRange(range, all) {
+  const formatDate = date => date.split('-').reverse().join('/');
+  const end = formatDate(range.endDate);
+  if (all) return `Todo o histórico até ${end} (UTC).`;
+  if (range.startDate === range.endDate) return `${end} (UTC).`;
+  return `${formatDate(range.startDate)} a ${end} (UTC).`;
+}
+
 function updateFinancePeriod() {
   const range = getFinanceRange();
-  const formatDate = date => date.split('-').reverse().join('/');
-  document.getElementById('financeRangeLabel').textContent = !range
-    ? 'Preencha o período para consultar.'
-    : _financePeriod === 'all' ? `Todo o histórico até ${formatDate(range.endDate)} (UTC).`
-    : range.startDate === range.endDate ? `${formatDate(range.startDate)} (UTC).`
-    : `${formatDate(range.startDate)} a ${formatDate(range.endDate)} (UTC).`;
+  document.getElementById('financeRangeLabel').textContent = range
+    ? formatFinanceRange(range, _financePeriod === 'all')
+    : 'Preencha o período para consultar.';
   markFinanceDirty();
 }
 
@@ -63,7 +68,6 @@ function setFinancePeriod(period) {
     input.required = visible;
   });
   document.getElementById('financePeriodNavigation').classList.toggle('hidden', period === 'all');
-  document.getElementById('financeYearField').classList.toggle('sm:col-span-2', period === 'year');
   document.getElementById('financeDateLabel').textContent = period === 'week' ? 'Início dos 7 dias' : 'Data';
   updateFinancePeriod();
 }
@@ -120,9 +124,12 @@ function initFinanceDates() {
 function markFinanceDirty() {
   _financesLoaded = false;
   _financeRequestRevision++;
+  FinanceGeneratedKeys.reset();
   document.getElementById('financeMetrics').classList.add('hidden');
   document.getElementById('financeEmpty').classList.add('hidden');
-  document.getElementById('financeStatus').textContent = 'Período alterado. Clique em Consultar.';
+  const status = document.getElementById('financeStatus');
+  status.classList.remove('sr-only');
+  status.textContent = 'Período alterado. Clique em Consultar.';
   const btn = document.getElementById('btnFinances');
   btn.disabled = false;
   btn.textContent = 'Consultar';
@@ -160,6 +167,147 @@ function formatStoreAge(dateOnly) {
   return `${days} ${days === 1 ? 'dia' : 'dias'}`;
 }
 
+const FinanceGeneratedKeys = (() => {
+  const byId = id => document.getElementById(id);
+  const opener = byId('btnFinanceGeneratedKeys');
+  const dialog = byId('modalFinanceGeneratedKeys');
+  const rows = byId('financeGeneratedKeysRows');
+  const status = byId('financeGeneratedKeysStatus');
+  const loading = byId('financeGeneratedKeysLoading');
+  const error = byId('financeGeneratedKeysError');
+  const changed = byId('financeGeneratedKeysChanged');
+  const table = byId('financeGeneratedKeysTable');
+  const pager = byId('financeGeneratedKeysPager');
+  const previous = byId('btnFinanceGeneratedKeysPrevious');
+  const next = byId('btnFinanceGeneratedKeysNext');
+  const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'UTC' });
+  let summary = null;
+  let request = null;
+  let requestedPage = 1;
+
+  function reset() {
+    summary = null;
+    request = null;
+    opener.disabled = true;
+    if (dialog.open) dialog.close();
+    rows.replaceChildren();
+  }
+
+  function setSummary(range, count, periodLabel) {
+    summary = { range, count, periodLabel };
+    opener.disabled = count <= 0;
+  }
+
+  function renderRow(item) {
+    const key = item?.KeyValue ?? item?.keyValue;
+    const createdAt = parseUtcDate(item?.CreatedAt ?? item?.createdAt);
+    const price = item?.OriginalPrice ?? item?.originalPrice;
+    if (typeof key !== 'string' || !key || !createdAt || !Number.isFinite(price)) {
+      throw new Error('Chave gerada inválida.');
+    }
+    const product = productLabel(resolveProductCode(item.ProductType ?? item.productType));
+    const days = item.DurationDays ?? item.durationDays;
+    const duration = days === 1 ? '1 dia' : `${days} dias`;
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <th scope="row" class="align-top py-3 font-normal">
+        <code class="generated-key block [overflow-wrap:anywhere] mono text-xs"></code>
+        <span class="generated-product mt-1 block text-xs text-base-content/60"></span>
+        <dl class="mt-2 grid grid-cols-2 gap-2 md:hidden">
+          <div><dt class="text-xs text-base-content/60">Criação (UTC)</dt><dd class="generated-date"></dd></div>
+          <div><dt class="text-xs text-base-content/60">Preço original</dt><dd class="generated-price"></dd></div>
+        </dl>
+      </th>
+      <td class="generated-date hidden align-top py-3 md:table-cell"></td>
+      <td class="generated-price hidden align-top py-3 md:table-cell"></td>
+      <td class="w-px align-top py-3 text-right"><button type="button" class="btn btn-ghost btn-sm">Copiar</button></td>`;
+    row.querySelector('.generated-key').textContent = key;
+    row.querySelector('.generated-product').textContent = Number.isInteger(days) && days > 0 ? `${product} · ${duration}` : product;
+    const date = dateFormat.format(createdAt);
+    const amount = fmt(price);
+    row.querySelectorAll('.generated-date').forEach(cell => { cell.textContent = date; });
+    row.querySelectorAll('.generated-price').forEach(cell => { cell.textContent = amount; });
+    const copy = row.querySelector('button');
+    copy.setAttribute('aria-label', `Copiar chave ${key}`);
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(key);
+        toast('Chave copiada!');
+      } catch {
+        toast('Não foi possível copiar a chave.', true);
+      }
+    });
+    return row;
+  }
+
+  async function loadPage(page) {
+    if (!summary || !dialog.open || request) return;
+    const active = { summary };
+    request = active;
+    requestedPage = page;
+    const isCurrent = () => request === active && summary === active.summary && dialog.open;
+    rows.replaceChildren();
+    [error, changed, table, pager].forEach(element => element.classList.add('hidden'));
+    loading.classList.remove('hidden');
+    status.textContent = 'Carregando as chaves do período…';
+    try {
+      const response = await api('/admin/finance/generated-keys', { ...active.summary.range, page });
+      if (!isCurrent()) return;
+      const result = response?.Result ?? response?.result;
+      const items = result?.Items ?? result?.items;
+      const currentPage = result?.Page ?? result?.page;
+      const pageSize = result?.PageSize ?? result?.pageSize;
+      const total = result?.TotalCount ?? result?.totalCount;
+      if (!Array.isArray(items) || currentPage !== page ||
+          !Number.isSafeInteger(pageSize) || pageSize < 1 || !Number.isSafeInteger(total) || total < 0 ||
+          items.length !== Math.min(pageSize, Math.max(0, total - (page - 1) * pageSize))) {
+        throw new Error('Página de chaves geradas inválida.');
+      }
+      const lastPage = Math.max(1, Math.ceil(total / pageSize));
+      if (page > lastPage) {
+        request = null;
+        return loadPage(lastPage);
+      }
+      rows.replaceChildren(...items.map(renderRow));
+      table.classList.toggle('hidden', !items.length);
+      if (items.length) table.firstElementChild.scrollTop = 0;
+      status.textContent = total === 0 ? 'Nenhuma chave gerada neste período.'
+        : total === 1 ? '1 chave gerada no período.' : `${total.toLocaleString('pt-BR')} chaves geradas no período.`;
+      changed.classList.toggle('hidden', total === active.summary.count);
+      pager.classList.toggle('hidden', lastPage <= 1);
+      byId('financeGeneratedKeysPage').textContent = `Página ${page} de ${lastPage.toLocaleString('pt-BR')}`;
+      previous.disabled = page <= 1;
+      next.disabled = page >= lastPage;
+    } catch {
+      if (!isCurrent()) return;
+      status.textContent = '';
+      error.classList.remove('hidden');
+    } finally {
+      if (request === active) {
+        request = null;
+        loading.classList.add('hidden');
+      }
+    }
+  }
+
+  opener.addEventListener('click', () => {
+    if (!summary || dialog.open) return;
+    request = null;
+    byId('financeGeneratedKeysPeriod').textContent = summary.periodLabel;
+    dialog.showModal();
+    loadPage(1);
+  });
+  previous.addEventListener('click', () => loadPage(requestedPage - 1));
+  next.addEventListener('click', () => loadPage(requestedPage + 1));
+  byId('btnFinanceGeneratedKeysRetry').addEventListener('click', () => loadPage(requestedPage));
+  dialog.addEventListener('close', () => {
+    if (dialog.open) return;
+    request = null;
+    rows.replaceChildren();
+  });
+  return { reset, setSummary };
+})();
+
 function resetFinanceState() {
   markFinanceDirty();
   document.getElementById('financeStoreLabel').textContent = _fingerprint || 'LOJA';
@@ -170,6 +318,7 @@ function resetFinanceState() {
 
 async function loadFinances() {
   const status = document.getElementById('financeStatus');
+  status.classList.remove('sr-only');
   const btn = document.getElementById('btnFinances');
   const range = getFinanceRange();
   if (!_fingerprint) { status.textContent = 'Token sem fingerprint de loja.'; return; }
@@ -177,6 +326,7 @@ async function loadFinances() {
   const { startDate, endDate } = range;
 
   const revision = ++_financeRequestRevision;
+  FinanceGeneratedKeys.reset();
   btn.disabled = true;
   btn.textContent = 'Consultando…';
   status.textContent = 'Consultando finanças da loja…';
@@ -210,7 +360,9 @@ async function loadFinances() {
     document.getElementById('financeStoreAge').textContent = formatStoreAge(firstDateOnly);
     document.getElementById('financeMetrics').classList.remove('hidden');
     document.getElementById('financeEmpty').classList.toggle('hidden', sales !== 0);
-    status.textContent = `Finanças de ${_fingerprint} no período selecionado.`;
+    status.classList.add('sr-only');
+    status.textContent = 'Consulta de finanças concluída.';
+    FinanceGeneratedKeys.setSummary(range, generatedCount, formatFinanceRange(range, _financePeriod === 'all'));
     _financesLoaded = true;
   } catch (e) {
     if (revision !== _financeRequestRevision) return;

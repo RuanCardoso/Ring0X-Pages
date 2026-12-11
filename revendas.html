@@ -647,76 +647,85 @@
             <!-- Finanças -->
             <div id="panel-finance" role="tabpanel" aria-labelledby="tab-finance" tabindex="0" class="hidden">
               <div class="card card-bordered bg-base-100 shadow-xl">
-                <div class="card-body gap-6">
-                  <div class="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <div class="mono text-[9px] font-bold uppercase tracking-[0.14em] text-base-content/50 mb-2">Visão financeira</div>
-                      <h2 class="display text-2xl font-bold tracking-tight">Finanças da loja</h2>
-                      <p class="text-sm text-base-content/60 mt-1">Acompanhe a geração de chaves e os pagamentos desta loja.</p>
-                      <p class="text-xs text-base-content/50 mt-3">Primeiro pagamento registrado: <span id="financeFirstPayment" class="font-semibold text-base-content/80">Aguardando consulta</span></p>
-                      <p class="text-xs text-base-content/50 mt-1">Loja ativa há: <span id="financeStoreAge" class="font-semibold text-base-content/80">Aguardando consulta</span></p>
+                <div class="card-body gap-5">
+                  <header class="space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                      <h2 class="display text-2xl font-bold">Finanças da loja</h2>
+                      <span id="financeStoreLabel" class="badge badge-outline h-auto max-w-full break-all">LOJA</span>
                     </div>
-                    <span id="financeStoreLabel" class="badge badge-outline">LOJA</span>
-                  </div>
+                    <dl class="flex flex-wrap gap-x-5 gap-y-1 text-xs text-base-content/60">
+                      <div class="flex flex-wrap gap-x-1">
+                        <dt>Primeiro pagamento registrado</dt>
+                        <dd id="financeFirstPayment" class="font-semibold text-base-content">Aguardando consulta</dd>
+                      </div>
+                      <div class="flex flex-wrap gap-x-1">
+                        <dt>Loja ativa há</dt>
+                        <dd id="financeStoreAge" class="font-semibold text-base-content">Aguardando consulta</dd>
+                      </div>
+                    </dl>
+                  </header>
 
                   <form id="financeFilters"
-                    class="card card-bordered bg-base-200 gap-3 p-4">
-                    <div class="flex flex-wrap gap-2" role="group" aria-label="Período das finanças">
-                      <button id="financePeriod-day" data-store-brand type="button" aria-pressed="false" class="btn btn-sm btn-outline border-base-content/20 min-h-[44px] flex-1 sm:flex-none">Diário</button>
-                      <button id="financePeriod-week" data-store-brand type="button" aria-pressed="false" class="btn btn-sm btn-outline border-base-content/20 min-h-[44px] flex-1 sm:flex-none">Semanal</button>
-                      <button id="financePeriod-month" type="button" aria-pressed="true" data-store-brand class="btn btn-sm btn-primary min-h-[44px] flex-1 sm:flex-none">Mensal</button>
-                      <button id="financePeriod-year" data-store-brand type="button" aria-pressed="false" class="btn btn-sm btn-outline border-base-content/20 min-h-[44px] flex-1 sm:flex-none">Anual</button>
-                      <button id="financePeriod-all" data-store-brand type="button" aria-pressed="false" class="btn btn-sm btn-outline border-base-content/20 min-h-[44px] flex-1 sm:flex-none">Tudo</button>
-                    </div>
-                    <div id="financePeriodNavigation" class="flex items-center gap-2">
-                      <button id="financePrevious" type="button" aria-label="Período anterior" class="btn btn-ghost btn-sm min-h-[44px] min-w-[44px] p-2 shrink-0">
-                        <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" /></svg>
-                      </button>
-                      <div class="grid grid-cols-1 sm:grid-cols-2 items-end gap-2 flex-1 min-w-0">
-                        <div id="financeDateField" class="form-control hidden sm:col-span-2">
-                          <label class="label" for="financeDate"><span id="financeDateLabel" class="label-text mono text-[10px] font-bold uppercase tracking-wider">Data</span></label>
-                          <input id="financeDate" type="date" min="0001-01-01" max="9998-12-25" disabled class="input input-bordered w-full min-w-0" />
-                        </div>
-                        <div id="financeMonthField" class="form-control">
-                          <label class="label" for="financeMonth"><span class="label-text mono text-[10px] font-bold uppercase tracking-wider">Mês</span></label>
-                          <select id="financeMonth" required class="select select-bordered w-full min-w-0">
-                            <option value="01">Janeiro</option>
-                            <option value="02">Fevereiro</option>
-                            <option value="03">Março</option>
-                            <option value="04">Abril</option>
-                            <option value="05">Maio</option>
-                            <option value="06">Junho</option>
-                            <option value="07">Julho</option>
-                            <option value="08">Agosto</option>
-                            <option value="09">Setembro</option>
-                            <option value="10">Outubro</option>
-                            <option value="11">Novembro</option>
-                            <option value="12">Dezembro</option>
-                          </select>
-                        </div>
-                        <div id="financeYearField" class="form-control">
-                          <label class="label" for="financeYear"><span class="label-text mono text-[10px] font-bold uppercase tracking-wider">Ano</span></label>
-                          <select id="financeYear" required class="select select-bordered w-full min-w-0"></select>
-                        </div>
+                    class="card card-bordered bg-base-200 gap-3 p-3 sm:p-4">
+                    <div class="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+                      <div class="flex flex-wrap gap-1.5" role="group" aria-label="Período das finanças">
+                        <button id="financePeriod-day" data-store-brand type="button" aria-pressed="false" class="btn btn-sm btn-outline border-base-content/20 min-h-[44px] flex-1 sm:flex-none">Diário</button>
+                        <button id="financePeriod-week" data-store-brand type="button" aria-pressed="false" class="btn btn-sm btn-outline border-base-content/20 min-h-[44px] flex-1 sm:flex-none">Semanal</button>
+                        <button id="financePeriod-month" type="button" aria-pressed="true" data-store-brand class="btn btn-sm btn-primary min-h-[44px] flex-1 sm:flex-none">Mensal</button>
+                        <button id="financePeriod-year" data-store-brand type="button" aria-pressed="false" class="btn btn-sm btn-outline border-base-content/20 min-h-[44px] flex-1 sm:flex-none">Anual</button>
+                        <button id="financePeriod-all" data-store-brand type="button" aria-pressed="false" class="btn btn-sm btn-outline border-base-content/20 min-h-[44px] flex-1 sm:flex-none">Tudo</button>
                       </div>
-                      <button id="financeNext" type="button" aria-label="Próximo período" class="btn btn-ghost btn-sm min-h-[44px] min-w-[44px] p-2 shrink-0">
-                        <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6" /></svg>
-                      </button>
+                      <div id="financePeriodNavigation" class="flex min-w-0 grow basis-72 items-end gap-1">
+                        <button id="financePrevious" type="button" aria-label="Período anterior" class="btn btn-ghost btn-sm min-h-[44px] w-9 shrink-0 p-2">
+                          <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" /></svg>
+                        </button>
+                        <div class="flex flex-1 flex-wrap items-end gap-2 min-w-0">
+                          <div id="financeDateField" class="form-control hidden basis-full min-w-0">
+                            <label class="label px-0 py-1" for="financeDate"><span id="financeDateLabel" class="label-text text-xs">Data</span></label>
+                            <input id="financeDate" type="date" min="0001-01-01" max="9998-12-25" disabled class="input input-sm input-bordered min-h-[44px] w-full min-w-0" />
+                          </div>
+                          <div id="financeMonthField" class="form-control grow basis-28 min-w-0">
+                            <label class="label px-0 py-1" for="financeMonth"><span class="label-text text-xs">Mês</span></label>
+                            <select id="financeMonth" required class="select select-sm select-bordered min-h-[44px] w-full min-w-0">
+                              <option value="01">Janeiro</option>
+                              <option value="02">Fevereiro</option>
+                              <option value="03">Março</option>
+                              <option value="04">Abril</option>
+                              <option value="05">Maio</option>
+                              <option value="06">Junho</option>
+                              <option value="07">Julho</option>
+                              <option value="08">Agosto</option>
+                              <option value="09">Setembro</option>
+                              <option value="10">Outubro</option>
+                              <option value="11">Novembro</option>
+                              <option value="12">Dezembro</option>
+                            </select>
+                          </div>
+                          <div id="financeYearField" class="form-control grow basis-[4.5rem] min-w-0">
+                            <label class="label px-0 py-1" for="financeYear"><span class="label-text text-xs">Ano</span></label>
+                            <select id="financeYear" required class="select select-sm select-bordered min-h-[44px] w-full min-w-0"></select>
+                          </div>
+                        </div>
+                        <button id="financeNext" type="button" aria-label="Próximo período" class="btn btn-ghost btn-sm min-h-[44px] w-9 shrink-0 p-2">
+                          <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6" /></svg>
+                        </button>
+                      </div>
                     </div>
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <p id="financeRangeLabel" aria-live="polite" class="text-xs text-base-content/60"></p>
-                      <button id="btnFinances" type="submit" class="btn btn-neutral w-full sm:w-auto">Consultar</button>
+                    <div class="flex items-center justify-between gap-3 border-t border-base-content/10 pt-3">
+                      <div class="min-w-0">
+                        <p id="financeRangeLabel" aria-live="polite" class="text-sm font-semibold"></p>
+                        <p id="financeStatus" role="status" class="mt-1 text-xs text-base-content/60">Selecione o período para consultar.</p>
+                      </div>
+                      <button id="btnFinances" type="submit" class="btn btn-neutral btn-sm min-h-[44px] shrink-0">Consultar</button>
                     </div>
                   </form>
 
-                  <p id="financeStatus" role="status" class="text-xs text-base-content/50">Selecione o período para consultar.</p>
-
-                  <div id="financeMetrics" class="hidden space-y-6">
+                  <div id="financeMetrics" class="hidden space-y-5">
                     <section aria-labelledby="financeGenerationTitle">
                       <h3 id="financeGenerationTitle" class="display text-base font-semibold">Geração de chaves</h3>
                       <p class="text-xs text-base-content/50 mt-1">Chaves criadas no período e valor original cobrado pela geração.</p>
                       <div class="stats stats-vertical lg:stats-horizontal bg-base-200 w-full mt-3" role="group" aria-label="Geração de chaves">
-                        <div class="stat min-w-0">
+                        <div class="stat min-w-0 px-4 py-3">
                           <div class="stat-title whitespace-normal">Chaves geradas</div>
                           <div class="flex flex-wrap items-center justify-between gap-2">
                             <div id="financeGeneratedCount" class="stat-value display whitespace-normal break-words text-xl">0</div>
@@ -724,35 +733,34 @@
                               aria-haspopup="dialog" aria-controls="modalFinanceGeneratedKeys" disabled>Ver chaves</button>
                           </div>
                         </div>
-                        <div class="stat min-w-0">
+                        <div class="stat min-w-0 px-4 py-3">
                           <div class="stat-title whitespace-normal">Valor gerado</div>
                           <div id="financeGeneratedValue" class="stat-value display whitespace-normal break-words text-xl text-brand">R$ 0,00</div>
                         </div>
                       </div>
                       <p class="text-[11px] leading-relaxed text-base-content/40 mt-3">Disponível para chaves criadas a partir desta atualização. Chaves excluídas deixam de compor estes totais.</p>
                     </section>
-                    <section aria-labelledby="financePaymentsTitle" class="border-t border-base-content/10 pt-5">
+                    <section aria-labelledby="financePaymentsTitle" class="border-t border-base-content/10 pt-4">
                       <h3 id="financePaymentsTitle" class="display text-base font-semibold">Pagamentos</h3>
                       <p class="text-xs text-base-content/50 mt-1">Pagamentos e entradas manuais registrados no período.</p>
                       <div class="stats stats-vertical lg:stats-horizontal bg-base-200 w-full mt-3" role="group" aria-label="Pagamentos">
-                        <div class="stat min-w-0">
+                        <div class="stat min-w-0 px-4 py-3">
                           <div class="stat-title whitespace-normal">Total pago</div>
                           <div id="financeRevenue" class="stat-value display whitespace-normal break-words text-xl text-success">R$ 0,00</div>
                         </div>
-                        <div class="stat min-w-0">
+                        <div class="stat min-w-0 px-4 py-3">
                           <div class="stat-title whitespace-normal">Pagamentos</div>
                           <div id="financeSales" class="stat-value display whitespace-normal break-words text-xl">0</div>
                         </div>
-                        <div class="stat min-w-0">
+                        <div class="stat min-w-0 px-4 py-3">
                           <div class="stat-title whitespace-normal">Média por pagamento</div>
                           <div id="financeAverage" class="stat-value display whitespace-normal break-words text-xl">R$ 0,00</div>
                         </div>
                       </div>
+                      <div id="financeEmpty" class="hidden alert mt-3 text-sm">
+                        Nenhum pagamento de chaves encontrado para esta loja no período.
+                      </div>
                     </section>
-                  </div>
-
-                  <div id="financeEmpty" class="hidden alert text-sm">
-                    Nenhum pagamento de chaves encontrado para esta loja no período.
                   </div>
                   <p class="text-[11px] text-base-content/40">Período calculado pelas datas registradas no servidor (UTC).</p>
                 </div>
@@ -1237,7 +1245,7 @@
   <script defer src="revendas/keys-list.js?v=daisyui4"></script>
   <script defer src="revendas/key-actions.js?v=20261130"></script>
   <script defer src="revendas/insights.js?v=insights-1"></script>
-  <script defer src="revendas/finance.js?v=generated-keys-1"></script>
+  <script defer src="revendas/finance.js?v=generated-keys-3"></script>
   <script defer src="revendas/panel.js?v=daisyui4"></script>
 </body>
 
