@@ -7,10 +7,11 @@
       --panel-font-mono: JetBrains Mono, monospace;
     }
     body { font-family: var(--panel-font-body); }
-    .btn-brand {
-      --btn-color: var(--brand);
-      color: oklch(var(--brand-content));
-      outline-color: oklch(var(--brand));
+    [data-store-brand] {
+      --p: var(--brand);
+      --pc: var(--brand-content);
+      --fallback-p: oklch(var(--brand));
+      --fallback-pc: oklch(var(--brand-content));
     }
     #appShell > .navbar { flex-wrap: wrap; }
     #panelBrand { min-width: 0; max-width: min(50%, 24rem); }
@@ -21,7 +22,7 @@
       max-width: var(--panel-contentMaxWidth, 80%);
       padding: var(--panel-pagePaddingDesktop, 1.5rem);
     }
-    .card .card-body { padding: var(--panel-cardPaddingDesktop, 2rem); }
+    .card:not(.card-compact) > .card-body { padding: var(--panel-cardPaddingDesktop, 2rem); }
     .card.shadow-xl { box-shadow: var(--panel-card-shadow, 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1)); }
     .input, .select, .textarea { border-radius: var(--panel-radius-input, 0.5rem); }
     #keysTableFrame { border-radius: var(--panel-radius-table, 1rem); }

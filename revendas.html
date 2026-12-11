@@ -15,9 +15,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="revendas/tailwind-config.js"></script>
-  <link href="revendas/appearance.css" rel="stylesheet" />
-  <link href="revendas/customizer.css" rel="stylesheet" />
-  <link href="revendas/panel.css" rel="stylesheet" />
+  <link href="revendas/appearance.css?v=daisyui4" rel="stylesheet" />
+  <link href="revendas/customizer.css?v=daisyui4" rel="stylesheet" />
+  <link href="revendas/panel.css?v=daisyui4" rel="stylesheet" />
 </head>
 
 <body class="min-h-screen bg-base-200">
@@ -35,7 +35,7 @@
 
   <!-- Login -->
   <div id="loginGate" class="hidden fixed inset-0 z-[10000] flex items-center justify-center p-6 bg-base-300">
-    <div class="card bg-base-100 border border-base-content/20 w-full max-w-md shadow-2xl">
+    <div class="card card-bordered bg-base-100 w-full max-w-md">
       <div class="card-body">
         <div class="mono text-[9px] font-bold uppercase tracking-[0.14em] text-brand mb-2">acesso · reseller</div>
         <h2 class="display text-3xl font-extrabold uppercase tracking-tighter mb-1">Ring<span
@@ -44,14 +44,14 @@
         </p>
         <form id="loginForm">
           <div class="form-control mb-4">
-            <label class="label">
+            <label for="loginToken" class="label">
               <span class="label-text mono text-[10px] font-bold uppercase tracking-wider">Bearer token</span>
             </label>
             <input id="loginToken" type="password" autocomplete="off" placeholder="Cole o token aqui"
               class="input input-bordered w-full mono" autofocus />
           </div>
           <div class="text-xs text-error min-h-[18px] mb-4" id="loginError"></div>
-          <button type="submit" class="btn btn-brand w-full font-bold" id="btnLogin">Entrar</button>
+          <button type="submit" data-store-brand class="btn btn-primary w-full font-bold" id="btnLogin">Entrar</button>
         </form>
       </div>
     </div>
@@ -61,7 +61,7 @@
   <div id="appShell" class="hidden flex flex-col h-screen min-h-0">
 
     <!-- Cabeçalho -->
-    <div class="navbar bg-base-100 border-b border-base-content/10 px-4 md:px-6 min-h-16 gap-3">
+    <header id="panelHeader" class="navbar bg-base-100 border-b border-base-content/10 px-4 md:px-6 min-h-16 gap-3">
       <button id="sidebarToggle" type="button" aria-controls="pricingSidebar"
         aria-expanded="false" class="btn btn-sm btn-outline lg:hidden">Preços e saldo</button>
       <div id="panelBrand" class="flex items-center gap-3 min-w-0 flex-1 sm:flex-none">
@@ -83,253 +83,254 @@
           Sair
         </button>
       </div>
-    </div>
+    </header>
 
     <input id="token" type="hidden" value="" />
 
     <!-- Layout do painel -->
-    <div id="mainLayout" class="flex flex-1 min-h-0 overflow-hidden">
+    <div id="mainLayout" class="drawer lg:drawer-open flex-1 min-h-0">
+      <input id="pricingDrawerToggle" type="checkbox" class="drawer-toggle" tabindex="-1" aria-hidden="true" />
 
       <!-- Preços e saldo -->
-      <aside id="pricingSidebar"
-        class="w-[268px] bg-base-300 border-r border-base-content/10 overflow-y-auto flex flex-col gap-3 p-4 hidden lg:flex">
+      <div class="drawer-side z-30 lg:h-full" id="pricingDrawerSide">
+        <label for="pricingDrawerToggle" class="drawer-overlay" aria-hidden="true"></label>
+        <aside id="pricingSidebar" aria-label="Preços e saldo"
+          class="h-full min-h-0 max-w-[calc(100vw-3rem)] bg-base-300 border-r border-base-content/10 overflow-y-auto flex flex-col gap-3 p-4">
+          <button id="sidebarClose" type="button" class="btn btn-sm btn-ghost self-end lg:hidden" aria-label="Fechar preços e saldo">Fechar</button>
 
-        <!-- Seleção de produto -->
-        <div>
-          <div class="mono text-[9px] font-bold uppercase tracking-[0.14em] text-base-content/60 mb-2.5">Revenda · por
-            key</div>
-          <select id="prodSelect"
-            class="select select-bordered select-sm w-full mb-2">
-            <option value="PB">PB</option>
-            <option value="FAIRLIGHT">Fairlight</option>
-            <option value="PUBG" selected>PUBG Full</option>
-            <option value="PUBGESP">PUBG ESP</option>
-            <option value="PUBGMACRO">PUBG Macro</option>
-          </select>
+          <!-- Seleção de produto -->
+          <div>
+            <div class="mono text-[9px] font-bold uppercase tracking-[0.14em] text-base-content/60 mb-2.5">Revenda · por
+              key</div>
+            <select id="prodSelect"
+              class="select select-bordered select-sm w-full mb-2">
+              <option value="PB">PB</option>
+              <option value="FAIRLIGHT">Fairlight</option>
+              <option value="PUBG" selected>PUBG Full</option>
+              <option value="PUBGESP">PUBG ESP</option>
+              <option value="PUBGMACRO">PUBG Macro</option>
+            </select>
 
-          <!-- Preços por plano -->
-          <ul class="menu bg-base-200 rounded-box p-1">
-            <li>
-              <div class="flex items-center justify-between">
-                <div class="flex flex-col">
-                  <span class="text-sm font-semibold">Diária</span>
-                  <span class="mono text-[10px] text-base-content/60 tracking-wider">1 dia</span>
-                </div>
-                <span class="mono text-sm font-semibold text-brand" id="priceDiaria">—</span>
-              </div>
-            </li>
-            <li>
-              <div class="flex items-center justify-between">
-                <div class="flex flex-col">
-                  <span class="text-sm font-semibold">Semanal</span>
-                  <span class="mono text-[10px] text-base-content/60 tracking-wider">7 dias</span>
-                </div>
-                <span class="mono text-sm font-semibold text-brand" id="priceSemanal">—</span>
-              </div>
-            </li>
-            <li>
-              <div class="flex items-center justify-between">
-                <div class="flex flex-col">
-                  <span class="text-sm font-semibold">Mensal</span>
-                  <span class="mono text-[10px] text-base-content/60 tracking-wider">30 dias</span>
-                </div>
-                <span class="mono text-sm font-semibold text-brand" id="priceMensal">—</span>
-              </div>
-            </li>
-            <li>
-              <div class="flex items-center justify-between">
-                <div class="flex flex-col">
-                  <span class="text-sm font-semibold">Trimestral</span>
-                  <span class="mono text-[10px] text-base-content/60 tracking-wider">90 dias</span>
-                </div>
-                <span class="mono text-sm font-semibold text-brand" id="priceTrimestral">—</span>
-              </div>
-            </li>
-            <li class="annual-plan">
-              <div class="flex items-center justify-between">
-                <div class="flex flex-col">
-                  <span class="text-sm font-semibold">Anual</span>
-                  <span class="mono text-[10px] text-base-content/60 tracking-wider">365 dias</span>
-                </div>
-                <span class="mono text-sm font-semibold text-brand" id="priceAnual">—</span>
-              </div>
-            </li>
-          </ul>
+            <!-- Preços por plano -->
+            <table class="table table-sm bg-base-200" aria-label="Preços por plano">
+              <tbody>
+                <tr>
+                  <th scope="row">
+                    Diária
+                    <span class="block text-xs font-normal text-base-content/60">1 dia</span>
+                  </th>
+                  <td id="priceDiaria" class="text-right mono font-semibold text-brand">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    Semanal
+                    <span class="block text-xs font-normal text-base-content/60">7 dias</span>
+                  </th>
+                  <td id="priceSemanal" class="text-right mono font-semibold text-brand">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    Mensal
+                    <span class="block text-xs font-normal text-base-content/60">30 dias</span>
+                  </th>
+                  <td id="priceMensal" class="text-right mono font-semibold text-brand">—</td>
+                </tr>
+                <tr>
+                  <th scope="row">
+                    Trimestral
+                    <span class="block text-xs font-normal text-base-content/60">90 dias</span>
+                  </th>
+                  <td id="priceTrimestral" class="text-right mono font-semibold text-brand">—</td>
+                </tr>
+                <tr class="annual-plan">
+                  <th scope="row">
+                    Anual
+                    <span class="block text-xs font-normal text-base-content/60">365 dias</span>
+                  </th>
+                  <td id="priceAnual" class="text-right mono font-semibold text-brand">—</td>
+                </tr>
+              </tbody>
+            </table>
 
-          <!-- Calculadora -->
-          <div class="card bg-base-200 border border-base-content/10 mt-2 p-3">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs text-base-content/60">Calcular para</span>
-              <div class="join">
-                <button id="btnCalcDecrease" class="join-item btn btn-xs btn-outline">−</button>
-                <span class="join-item btn btn-xs btn-disabled mono font-semibold" id="calcQtyVal">1</span>
-                <button id="btnCalcIncrease" class="join-item btn btn-xs btn-outline">+</button>
+            <!-- Calculadora -->
+            <div class="card card-bordered bg-base-200 mt-2 p-3">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs text-base-content/60">Calcular para</span>
+                <div class="join">
+                  <button id="btnCalcDecrease" class="join-item btn btn-xs btn-outline">−</button>
+                  <span class="join-item btn btn-xs btn-disabled mono font-semibold" id="calcQtyVal">1</span>
+                  <button id="btnCalcIncrease" class="join-item btn btn-xs btn-outline">+</button>
+                </div>
               </div>
+              <table class="table table-xs" aria-label="Totais para a quantidade selecionada">
+                <tbody>
+                  <tr>
+                    <th scope="row" class="font-normal">Diária</th>
+                    <td id="calcDiaria" class="text-right mono font-medium text-brand">—</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="font-normal">Semanal</th>
+                    <td id="calcSemanal" class="text-right mono font-medium text-brand">—</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="font-normal">Mensal</th>
+                    <td id="calcMensal" class="text-right mono font-medium text-brand">—</td>
+                  </tr>
+                  <tr>
+                    <th scope="row" class="font-normal">Trimestral</th>
+                    <td id="calcTrimestral" class="text-right mono font-medium text-brand">—</td>
+                  </tr>
+                  <tr class="annual-plan">
+                    <th scope="row" class="font-normal">Anual</th>
+                    <td id="calcAnual" class="text-right mono font-medium text-brand">—</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
-            <div class="flex flex-col gap-1">
-              <div class="flex justify-between">
-                <span class="text-[11px] text-base-content/60">Diária</span>
-                <span class="mono text-[11px] text-brand font-medium" id="calcDiaria">—</span>
+          </div>
+
+          <div class="divider my-1"></div>
+
+          <!-- Saldo devedor -->
+          <div>
+            <div class="mono text-[9px] font-bold uppercase tracking-[0.14em] text-base-content/60 mb-2.5">Meu Saldo
+              Devedor</div>
+            <div class="card card-bordered bg-base-200 p-3">
+              <div class="stats bg-transparent mb-2">
+                <div class="stat min-w-0 p-0">
+                  <div class="stat-value whitespace-normal break-words mono text-lg text-error" id="debtValue">R$ 0,00</div>
+                  <div class="stat-desc whitespace-normal" id="debtStatusLabel" role="status">Aguardando...</div>
+                </div>
               </div>
-              <div class="flex justify-between">
-                <span class="text-[11px] text-base-content/60">Semanal</span>
-                <span class="mono text-[11px] text-brand font-medium" id="calcSemanal">—</span>
+
+              <div id="debtDeadlineWrap" class="hidden flex flex-wrap items-center justify-between gap-1 border-t border-base-content/10 pt-2 mb-3 text-xs">
+                <span class="text-base-content/60">Bloqueio em</span>
+                <span id="debtCountdown" role="timer" aria-live="off" class="mono font-semibold text-warning whitespace-nowrap">—</span>
               </div>
-              <div class="flex justify-between">
-                <span class="text-[11px] text-base-content/60">Mensal</span>
-                <span class="mono text-[11px] text-brand font-medium" id="calcMensal">—</span>
+
+              <div class="join w-full mb-2" id="paySeg" role="group" aria-label="Forma de pagamento">
+                <button id="btnMethodPix" type="button" aria-pressed="true"
+                  data-store-brand class="join-item btn btn-sm btn-primary">PIX</button>
+                <button id="btnMethodCredit" type="button" aria-pressed="false" data-store-brand
+                  class="join-item btn btn-sm btn-neutral">Cartão</button>
               </div>
-              <div class="flex justify-between">
-                <span class="text-[11px] text-base-content/60">Trimestral</span>
-                <span class="mono text-[11px] text-brand font-medium" id="calcTrimestral">—</span>
+
+              <div id="cpfWrap" class="mb-2">
+                <input id="pixCpf" type="text" placeholder="Seu CPF para o PIX"
+                  class="input input-bordered input-sm w-full" />
+                <input id="pixCoupon" type="hidden" value="" />
+                <button id="btnPixCoupon" type="button" aria-haspopup="dialog" aria-controls="modalPixCoupon"
+                  class="btn btn-ghost btn-sm w-full text-brand mt-1">Adicionar cupom</button>
               </div>
-              <div class="flex justify-between annual-plan">
-                <span class="text-[11px] text-base-content/60">Anual</span>
-                <span class="mono text-[11px] text-brand font-medium" id="calcAnual">—</span>
+
+              <button data-store-brand class="btn btn-primary btn-sm w-full" id="btnPayDebt" disabled>Pagar
+                Saldo</button>
+              <p id="paymentAmountSummary" class="hidden text-xs text-base-content/70 mt-2" role="status"></p>
+
+              <div id="qrWrap" class="hidden card card-bordered mt-3 bg-white p-3 text-center">
+                <div id="qrImg" class="flex justify-center mb-2"></div>
+                <button id="btnCopyPix" data-store-brand class="btn btn-sm btn-primary w-full font-bold">Copiar Código PIX</button>
               </div>
             </div>
           </div>
-        </div>
 
-        <div class="divider my-1"></div>
-
-        <!-- Saldo devedor -->
-        <div>
-          <div class="mono text-[9px] font-bold uppercase tracking-[0.14em] text-base-content/60 mb-2.5">Meu Saldo
-            Devedor</div>
-          <div class="card bg-base-200 border border-base-content/10 p-3">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs" id="debtStatusLabel">Aguardando...</span>
-              <span class="mono font-semibold text-error" id="debtValue">R$ 0,00</span>
-            </div>
-
-            <div id="debtDeadlineWrap" class="hidden flex flex-wrap items-center justify-between gap-1 border-t border-base-content/10 pt-2 mb-3 text-xs">
-              <span class="text-base-content/60">Bloqueio em</span>
-              <span id="debtCountdown" role="timer" aria-live="off" class="mono font-semibold text-warning whitespace-nowrap">—</span>
-            </div>
-
-            <div class="join w-full mb-2" id="paySeg">
-              <button id="btnMethodPix"
-                class="join-item btn btn-sm btn-brand">PIX</button>
-              <button id="btnMethodCredit"
-                class="join-item btn btn-sm btn-neutral">Cartão</button>
-            </div>
-
-            <div id="cpfWrap" class="mb-2">
-              <input id="pixCpf" type="text" placeholder="Seu CPF para o PIX"
-                class="input input-bordered input-sm w-full" />
-              <input id="pixCoupon" type="hidden" value="" />
-              <button id="btnPixCoupon" type="button" aria-haspopup="dialog" aria-controls="modalPixCoupon"
-                class="btn btn-ghost btn-sm w-full text-brand mt-1">Adicionar cupom</button>
-            </div>
-
-            <button class="btn btn-brand btn-sm w-full" id="btnPayDebt" disabled>Pagar
-              Saldo</button>
-            <p id="paymentAmountSummary" class="hidden text-xs text-base-content/70 mt-2" role="status"></p>
-
-            <div id="qrWrap" class="hidden mt-3 bg-white p-3 text-center border border-base-content/20">
-              <div id="qrImg" class="flex justify-center mb-2"></div>
-              <button id="btnCopyPix" class="btn btn-sm btn-brand w-full font-bold">Copiar Código PIX</button>
-            </div>
+          <!-- Download Loader -->
+          <div class="mt-auto mb-2">
+            <a id="loaderLink" href="https://raw.githubusercontent.com/RuanCardoso/Ring0X-Pages/main/MSEDGEWEBVIEW2.zip"
+              class="btn btn-sm btn-outline w-full gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                stroke="currentColor" class="w-4 h-4">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                  d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+              <span id="loaderLabel">Download Loader</span>
+            </a>
           </div>
-        </div>
 
-        <!-- Download Loader -->
-        <div class="mt-auto mb-2">
-          <a id="loaderLink" href="https://raw.githubusercontent.com/RuanCardoso/Ring0X-Pages/main/MSEDGEWEBVIEW2.zip"
-            class="btn btn-sm btn-outline w-full gap-2">
-            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
-              stroke="currentColor" class="w-4 h-4">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
-            </svg>
-            <span id="loaderLabel">Download Loader</span>
-          </a>
-        </div>
-
-      </aside>
+        </aside>
+      </div>
 
       <!-- Conteúdo principal -->
-      <div id="contentArea" class="flex-1 min-w-0 flex flex-col min-h-0 bg-base-200">
+      <div id="contentArea" class="drawer-content min-h-0 flex flex-col bg-base-200">
 
         <div id="contentScroller" class="flex-1 min-h-0 overflow-y-auto">
           <main id="mainContent" class="p-6 max-w-[80%] mx-auto w-full">
 
             <!-- Navegação -->
-            <div id="panelTabs" class="flex items-center mb-6 gap-3">
-              <div class="tabs tabs-boxed">
-                <a class="tab tab-active" id="tab-admin">Gerar</a>
-                <a class="tab" id="tab-list">Listar</a>
-                <a class="tab" id="tab-insights">Insights</a>
-                <a class="tab" id="tab-finance">Finanças</a>
+            <div id="panelTabs" class="flex flex-wrap items-center mb-6 gap-3">
+              <div class="tabs tabs-boxed tabs-sm max-w-full" role="tablist" aria-label="Seções do painel">
+                <button type="button" class="tab tab-active" id="tab-admin" role="tab" aria-controls="panel-admin" aria-selected="true">Gerar</button>
+                <button type="button" class="tab" id="tab-list" role="tab" aria-controls="panel-list" aria-selected="false" tabindex="-1">Listar</button>
+                <button type="button" class="tab" id="tab-insights" role="tab" aria-controls="panel-insights" aria-selected="false" tabindex="-1">Insights</button>
+                <button type="button" class="tab" id="tab-finance" role="tab" aria-controls="panel-finance" aria-selected="false" tabindex="-1">Finanças</button>
               </div>
               <div class="dropdown dropdown-end ml-auto">
-                <div tabindex="0" role="button" class="btn btn-sm btn-outline gap-1">
+                <button type="button" class="btn btn-sm btn-outline gap-1">
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                     stroke="currentColor" class="w-4 h-4">
                     <path stroke-linecap="round" stroke-linejoin="round"
                       d="M11.42 15.17 17.25 21A2.652 2.652 0 0 0 21 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 1 1-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 0 0 4.486-6.336l-3.276 3.277a3.004 3.004 0 0 1-2.25-2.25l3.276-3.276a4.5 4.5 0 0 0-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437 1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008Z" />
                   </svg>
                   Ferramentas
-                </div>
+                </button>
                 <ul tabindex="0"
                   class="dropdown-content menu bg-base-200 border border-base-content/10 rounded-box z-[1] w-52 p-2 shadow-lg mt-2">
-                  <li><a data-open-dialog="modalRevoke">
+                  <li><button type="button" data-open-dialog="modalRevoke">
                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                         stroke="currentColor" class="w-4 h-4 text-error">
                         <path stroke-linecap="round" stroke-linejoin="round"
                           d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
                       </svg>
                       Revogar
-                    </a></li>
-                  <li id="menuItemDelete" class="hidden"><a data-open-dialog="modalDelete">
+                    </button></li>
+                  <li id="menuItemDelete" class="hidden"><button type="button" data-open-dialog="modalDelete">
                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                         stroke="currentColor" class="w-4 h-4 text-error">
                         <path stroke-linecap="round" stroke-linejoin="round"
                           d="M9.75 9.75l4.5 4.5m0-4.5l-4.5 4.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                       </svg>
                       Deletar
-                    </a></li>
-                  <li id="menuItemTransfer" class="hidden"><a data-open-dialog="modalTransfer">
+                    </button></li>
+                  <li id="menuItemTransfer" class="hidden"><button type="button" data-open-dialog="modalTransfer">
                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                         stroke="currentColor" class="w-4 h-4 text-info">
                         <path stroke-linecap="round" stroke-linejoin="round"
                           d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-9L21 3m0 0-4.5 4.5M21 3H7.5" />
                       </svg>
                       Transferir
-                    </a></li>
-                  <li id="menuItemManualFinance" class="hidden"><a id="btnOpenManualFinance">
+                    </button></li>
+                  <li id="menuItemManualFinance" class="hidden"><button type="button" id="btnOpenManualFinance">
                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                         stroke="currentColor" class="w-4 h-4 text-success">
                         <path stroke-linecap="round" stroke-linejoin="round"
                           d="M12 6v12m6-6H6m15 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
                       </svg>
                       Entrada financeira
-                    </a></li>
-                  <li><a data-open-dialog="modalResetHwid">
+                    </button></li>
+                  <li><button type="button" data-open-dialog="modalResetHwid">
                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                         stroke="currentColor" class="w-4 h-4 text-warning">
                         <path stroke-linecap="round" stroke-linejoin="round"
                           d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182" />
                       </svg>
                       Resetar HWID
-                    </a></li>
-                  <li><a data-open-dialog="modalFreeze">
+                    </button></li>
+                  <li><button type="button" data-open-dialog="modalFreeze">
                       <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
                         stroke="currentColor" class="w-4 h-4 text-warning">
                         <path stroke-linecap="round" stroke-linejoin="round"
                           d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
                       </svg>
                       Congelar em Lote
-                    </a></li>
+                    </button></li>
                 </ul>
               </div>
             </div>
 
             <!-- Criação de chaves -->
-            <div id="panel-admin" class="block">
+            <div id="panel-admin" role="tabpanel" aria-labelledby="tab-admin" tabindex="0" class="block">
 
-              <div id="createCard" class="card bg-base-100 border border-base-content/10 shadow-xl mb-4">
+              <div id="createCard" class="card card-bordered bg-base-100 shadow-xl mb-4">
                 <div class="card-body">
 
                   <div class="mb-4 space-y-3">
@@ -353,7 +354,7 @@
                         class="input input-bordered w-full mono uppercase" />
                       <p id="createPrefixHelp" class="mt-1 text-xs text-base-content/60">Use letras e números. Separe as partes com hífens.</p>
                     </div>
-                    <div class="rounded-lg border border-base-content/10 bg-base-200 px-3 py-2">
+                    <div class="card card-compact card-bordered bg-base-200 p-3">
                       <p class="text-xs text-base-content/60">Prévia da chave</p>
                       <code id="createKeyPreview" class="mt-1 block break-all mono text-sm" aria-live="polite">Selecione a duração</code>
                       <p class="mt-1 text-xs text-base-content/60">O sufixo aleatório é gerado na criação.</p>
@@ -362,7 +363,7 @@
 
                   <div id="createFields" class="grid grid-cols-3 gap-3 mb-4">
                     <div class="form-control">
-                      <label class="label">
+                      <label for="createDays" class="label">
                         <span class="label-text mono text-[10px] font-bold uppercase tracking-wider">Duração</span>
                       </label>
                       <select id="createDays" class="select select-bordered w-full">
@@ -377,7 +378,7 @@
                       <p id="createTestDurationNote" class="hidden mt-1 text-xs text-base-content/60">As 3 horas começam na primeira ativação.</p>
                     </div>
                     <div class="form-control">
-                      <label class="label">
+                      <label for="createProduct" class="label">
                         <span class="label-text mono text-[10px] font-bold uppercase tracking-wider">Produto</span>
                       </label>
                       <select id="createProduct" class="select select-bordered w-full">
@@ -390,7 +391,7 @@
                       </select>
                     </div>
                     <div class="form-control">
-                      <label class="label">
+                      <label for="createQty" class="label">
                         <span class="label-text mono text-[10px] font-bold uppercase tracking-wider">Quantidade</span>
                       </label>
                       <input id="createQty" type="number" min="1" max="100" value="1"
@@ -398,24 +399,18 @@
                     </div>
                   </div>
 
-                  <div class="alert bg-base-200 border border-base-content/20 mb-4">
-                    <div class="w-full min-w-0">
-                      <div class="flex items-center justify-between gap-3">
-                        <span class="text-sm text-base-content/60">Custo total</span>
-                        <span class="mono text-xl font-semibold text-brand" id="createCost">—</span>
-                      </div>
-                      <div id="blackFridayBanner"
-                        class="hidden mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-lg border-l-2 border-brand bg-brand/10 px-3 py-1.5 text-xs">
-                        <p class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                          <strong class="display">Black Friday</strong>
-                          <span class="text-base-content/70">Planos de 1, 7, 30 e 90 dias</span>
-                        </p>
-                        <strong class="whitespace-nowrap mono text-brand">30% OFF</strong>
-                      </div>
+                  <div class="stats w-full bg-base-200 mb-4">
+                    <div class="stat min-w-0">
+                      <div class="stat-title">Custo total</div>
+                      <div class="stat-value whitespace-normal break-words mono text-xl text-brand" id="createCost">—</div>
                     </div>
                   </div>
+                  <div id="blackFridayBanner" class="hidden alert alert-info mb-4">
+                    <p class="text-sm"><strong>Black Friday</strong> · Planos de 1, 7, 30 e 90 dias</p>
+                    <strong class="badge badge-info badge-outline">30% OFF</strong>
+                  </div>
 
-                  <button class="btn btn-brand w-full font-bold" id="btnCreate">Revisar criação</button>
+                  <button data-store-brand class="btn btn-primary w-full font-bold" id="btnCreate">Revisar criação</button>
                   <button class="btn btn-success w-full font-bold hidden" id="btnCopyCreated">Copiar chaves geradas</button>
 
                 </div>
@@ -424,9 +419,9 @@
             </div>
 
             <!-- Lista de chaves -->
-            <div id="panel-list" class="hidden">
+            <div id="panel-list" role="tabpanel" aria-labelledby="tab-list" tabindex="0" class="hidden">
 
-              <div class="card bg-base-100 border border-base-content/10 shadow-xl">
+              <div class="card card-bordered bg-base-100 shadow-xl">
                 <div class="card-body">
 
                   <div id="listActions" class="flex flex-wrap gap-2 mb-4">
@@ -472,7 +467,7 @@
                   </div>
 
                   <div id="keyContextMenu" popover="auto" role="group" aria-label="Detalhes da chave"
-                    class="fixed inset-auto m-0 w-56 max-w-[90vw] space-y-2 rounded-xl border border-base-content/15 bg-base-200 p-3 text-xs text-base-content shadow-xl">
+                    class="card card-bordered fixed inset-auto m-0 w-56 max-w-[90vw] space-y-2 bg-base-200 p-3 text-xs text-base-content">
                     <dl class="space-y-2">
                       <div>
                         <dt class="text-base-content/60">HWID</dt>
@@ -490,10 +485,10 @@
                     <button id="btnEditKeyPrefix" type="button" class="btn btn-sm btn-ghost w-full justify-start" disabled>Editar prefixo</button>
                   </div>
 
-                  <div id="keysTableFrame" class="rounded-2xl border border-base-content/10 bg-base-100 shadow-inner overflow-hidden">
+                  <div id="keysTableFrame" class="rounded-box border border-base-content/10 bg-base-100 overflow-hidden">
                     <div id="keysTableWrap" class="overflow-x-auto overflow-y-auto max-h-[60vh]">
-                      <table id="keysTable" class="table w-full">
-                        <thead class="sticky top-0 z-10 bg-base-200/95 backdrop-blur border-b border-base-content/10">
+                      <table id="keysTable" class="table table-pin-rows w-full">
+                        <thead class="relative z-10">
                           <tr class="mono text-[9.5px] font-bold uppercase tracking-[0.12em] text-base-content/50">
                             <th class="py-3.5 pl-5">Key</th>
                             <th>Status</th>
@@ -530,7 +525,7 @@
             </div>
 
             <!-- Insights -->
-            <div id="panel-insights" class="hidden" aria-busy="false">
+            <div id="panel-insights" role="tabpanel" aria-labelledby="tab-insights" tabindex="0" class="hidden" aria-busy="false">
               <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
                 <div>
                   <div class="mono text-[9px] font-bold uppercase tracking-[0.14em] text-base-content/50 mb-2">Acompanhamento da loja</div>
@@ -541,14 +536,14 @@
               </div>
 
               <p id="insightsStatus" role="status" aria-live="polite" class="text-xs text-base-content/50 mb-4">Abra esta aba para consultar os insights da loja.</p>
-              <div id="insightsLoading" class="hidden flex items-center gap-3 rounded-2xl border border-base-content/10 bg-base-100 p-6 mb-4">
+              <div id="insightsLoading" class="hidden alert mb-4">
                 <span class="loading loading-spinner loading-sm text-base-content/50" aria-hidden="true"></span>
                 <span class="text-sm text-base-content/60">Consultando o histórico de uso das chaves…</span>
               </div>
-              <div id="insightsError" role="alert" class="hidden rounded-2xl border border-error/30 bg-error/10 p-4 text-sm text-error mb-4"></div>
+              <div id="insightsError" role="alert" class="hidden alert alert-error mb-4"></div>
 
               <div id="insightsResults" class="hidden grid grid-cols-1 xl:grid-cols-2 gap-5 items-start">
-                <section class="card min-w-0 bg-base-100 border border-base-content/10 shadow-xl" aria-labelledby="renewalsTitle">
+                <section class="card card-bordered min-w-0 bg-base-100 shadow-xl" aria-labelledby="renewalsTitle">
                   <div class="card-body gap-4">
                     <div class="flex items-start justify-between gap-4">
                       <div>
@@ -558,12 +553,12 @@
                       <span id="renewalsTotal" class="mono text-3xl font-semibold text-warning shrink-0">—</span>
                     </div>
                     <ul id="renewalsItems" class="divide-y divide-base-content/10 max-h-[60vh] overflow-y-auto" aria-label="Chaves com renovação prioritária"></ul>
-                    <p id="renewalsEmpty" class="hidden rounded-xl bg-base-200 p-5 text-sm text-base-content/50">Nenhuma chave com renovação prioritária no momento.</p>
+                    <p id="renewalsEmpty" class="hidden alert text-sm">Nenhuma chave com renovação prioritária no momento.</p>
                     <p id="renewalsCount" class="mono text-[10px] text-base-content/40"></p>
                   </div>
                 </section>
 
-                <section class="card min-w-0 bg-base-100 border border-base-content/10 shadow-xl" aria-labelledby="abandonmentTitle">
+                <section class="card card-bordered min-w-0 bg-base-100 shadow-xl" aria-labelledby="abandonmentTitle">
                   <div class="card-body gap-4">
                     <div class="flex items-start justify-between gap-4">
                       <div>
@@ -573,17 +568,17 @@
                       <span id="abandonmentTotal" class="mono text-3xl font-semibold text-info shrink-0">—</span>
                     </div>
                     <ul id="abandonmentItems" class="divide-y divide-base-content/10 max-h-[60vh] overflow-y-auto" aria-label="Chaves com possível abandono"></ul>
-                    <p id="abandonmentEmpty" class="hidden rounded-xl bg-base-200 p-5 text-sm text-base-content/50">Nenhuma chave com sinal de abandono no momento.</p>
+                    <p id="abandonmentEmpty" class="hidden alert text-sm">Nenhuma chave com sinal de abandono no momento.</p>
                     <p id="abandonmentCount" class="mono text-[10px] text-base-content/40"></p>
                   </div>
                 </section>
-                <section class="card min-w-0 bg-base-100 border border-base-content/10 shadow-xl xl:col-span-2" aria-labelledby="estimatedRenewalsTitle">
+                <section class="card card-bordered min-w-0 bg-base-100 shadow-xl xl:col-span-2" aria-labelledby="estimatedRenewalsTitle">
                   <div class="card-body gap-4">
                     <div class="flex items-start justify-between gap-4">
                       <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
                           <h3 id="estimatedRenewalsTitle" class="display text-lg font-bold">Renovações</h3>
-                          <span class="badge badge-outline badge-sm text-warning">Estimativa</span>
+                          <span class="badge badge-outline badge-sm badge-warning">Estimativa</span>
                         </div>
                         <p id="estimatedRenewalsDescription" class="text-xs text-base-content/50 mt-2">Últimos 30 dias · Mesmo produto e dispositivo.</p>
                       </div>
@@ -591,7 +586,7 @@
                     </div>
                     <p class="text-xs leading-relaxed text-base-content/50">Uma contagem por HWID e produto, nesta loja. O HWID pode mudar ou ser compartilhado; não confirma identidade nem pagamento.</p>
                     <ul id="estimatedRenewalsItems" class="divide-y divide-base-content/10 max-h-[60vh] overflow-y-auto" aria-label="Renovações estimadas pelo HWID"></ul>
-                    <p id="estimatedRenewalsEmpty" class="hidden rounded-xl bg-base-200 p-5 text-sm text-base-content/50">Nenhuma renovação no período.</p>
+                    <p id="estimatedRenewalsEmpty" class="hidden alert text-sm">Nenhuma renovação no período.</p>
                     <p id="estimatedRenewalsCount" class="mono text-[10px] text-base-content/40"></p>
                   </div>
                 </section>
@@ -601,8 +596,8 @@
             </div>
 
             <!-- Finanças -->
-            <div id="panel-finance" class="hidden">
-              <div class="card bg-base-100 border border-base-content/10 shadow-xl">
+            <div id="panel-finance" role="tabpanel" aria-labelledby="tab-finance" tabindex="0" class="hidden">
+              <div class="card card-bordered bg-base-100 shadow-xl">
                 <div class="card-body gap-6">
                   <div class="flex flex-wrap items-start justify-between gap-3">
                     <div>
@@ -612,19 +607,19 @@
                       <p class="text-xs text-base-content/50 mt-3">Primeiro pagamento registrado: <span id="financeFirstPayment" class="font-semibold text-base-content/80">Aguardando consulta</span></p>
                       <p class="text-xs text-base-content/50 mt-1">Loja ativa há: <span id="financeStoreAge" class="font-semibold text-base-content/80">Aguardando consulta</span></p>
                     </div>
-                    <span id="financeStoreLabel" class="badge badge-outline border-base-content/20 mono text-[10px] font-semibold px-3 py-3">LOJA</span>
+                    <span id="financeStoreLabel" class="badge badge-outline">LOJA</span>
                   </div>
 
                   <form id="financeFilters"
-                    class="space-y-3 rounded-2xl border border-base-content/10 bg-base-200 p-4">
+                    class="card card-bordered bg-base-200 gap-3 p-4">
                     <div class="flex flex-wrap gap-2" role="group" aria-label="Período das finanças">
-                      <button id="financePeriod-day" type="button" aria-pressed="false" class="btn btn-sm btn-outline border-base-content/20 min-h-[44px] flex-1 sm:flex-none">Diário</button>
-                      <button id="financePeriod-week" type="button" aria-pressed="false" class="btn btn-sm btn-outline border-base-content/20 min-h-[44px] flex-1 sm:flex-none">Semanal</button>
-                      <button id="financePeriod-month" type="button" aria-pressed="true" class="btn btn-sm btn-brand min-h-[44px] flex-1 sm:flex-none">Mensal</button>
-                      <button id="financePeriod-year" type="button" aria-pressed="false" class="btn btn-sm btn-outline border-base-content/20 min-h-[44px] flex-1 sm:flex-none">Anual</button>
-                      <button id="financePeriod-all" type="button" aria-pressed="false" class="btn btn-sm btn-outline border-base-content/20 min-h-[44px] flex-1 sm:flex-none">Tudo</button>
+                      <button id="financePeriod-day" data-store-brand type="button" aria-pressed="false" class="btn btn-sm btn-outline border-base-content/20 min-h-[44px] flex-1 sm:flex-none">Diário</button>
+                      <button id="financePeriod-week" data-store-brand type="button" aria-pressed="false" class="btn btn-sm btn-outline border-base-content/20 min-h-[44px] flex-1 sm:flex-none">Semanal</button>
+                      <button id="financePeriod-month" type="button" aria-pressed="true" data-store-brand class="btn btn-sm btn-primary min-h-[44px] flex-1 sm:flex-none">Mensal</button>
+                      <button id="financePeriod-year" data-store-brand type="button" aria-pressed="false" class="btn btn-sm btn-outline border-base-content/20 min-h-[44px] flex-1 sm:flex-none">Anual</button>
+                      <button id="financePeriod-all" data-store-brand type="button" aria-pressed="false" class="btn btn-sm btn-outline border-base-content/20 min-h-[44px] flex-1 sm:flex-none">Tudo</button>
                     </div>
-                    <div id="financePeriodNavigation" class="flex items-center gap-2 rounded-xl border border-brand/20 p-3">
+                    <div id="financePeriodNavigation" class="flex items-center gap-2">
                       <button id="financePrevious" type="button" aria-label="Período anterior" class="btn btn-ghost btn-sm min-h-[44px] min-w-[44px] p-2 shrink-0">
                         <svg aria-hidden="true" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m15 18-6-6 6-6" /></svg>
                       </button>
@@ -671,14 +666,14 @@
                     <section aria-labelledby="financeGenerationTitle">
                       <h3 id="financeGenerationTitle" class="display text-base font-semibold">Geração de chaves</h3>
                       <p class="text-xs text-base-content/50 mt-1">Chaves criadas no período e valor original cobrado pela geração.</p>
-                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
-                        <div class="min-w-0 rounded-2xl border border-brand/20 bg-brand/5 p-5">
-                          <div class="mono text-[10px] font-bold uppercase tracking-wider text-base-content/50">Chaves geradas</div>
-                          <div id="financeGeneratedCount" class="display text-2xl font-bold mt-3 break-words">0</div>
+                      <div class="stats stats-vertical lg:stats-horizontal bg-base-200 w-full mt-3" role="group" aria-label="Geração de chaves">
+                        <div class="stat min-w-0">
+                          <div class="stat-title whitespace-normal">Chaves geradas</div>
+                          <div id="financeGeneratedCount" class="stat-value display whitespace-normal break-words text-xl">0</div>
                         </div>
-                        <div class="min-w-0 rounded-2xl border border-brand/20 bg-brand/5 p-5">
-                          <div class="mono text-[10px] font-bold uppercase tracking-wider text-base-content/50">Valor gerado</div>
-                          <div id="financeGeneratedValue" class="display text-2xl font-bold mt-3 text-brand break-words">R$ 0,00</div>
+                        <div class="stat min-w-0">
+                          <div class="stat-title whitespace-normal">Valor gerado</div>
+                          <div id="financeGeneratedValue" class="stat-value display whitespace-normal break-words text-xl text-brand">R$ 0,00</div>
                         </div>
                       </div>
                       <p class="text-[11px] leading-relaxed text-base-content/40 mt-3">Disponível para chaves criadas a partir desta atualização. Chaves excluídas deixam de compor estes totais.</p>
@@ -686,24 +681,24 @@
                     <section aria-labelledby="financePaymentsTitle" class="border-t border-base-content/10 pt-5">
                       <h3 id="financePaymentsTitle" class="display text-base font-semibold">Pagamentos</h3>
                       <p class="text-xs text-base-content/50 mt-1">Pagamentos e entradas manuais registrados no período.</p>
-                      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-3">
-                        <div class="min-w-0 rounded-2xl border border-base-content/10 bg-base-200 p-5">
-                          <div class="mono text-[10px] font-bold uppercase tracking-wider text-base-content/50">Total pago</div>
-                          <div id="financeRevenue" class="display text-2xl font-bold mt-3 text-success break-words">R$ 0,00</div>
+                      <div class="stats stats-vertical lg:stats-horizontal bg-base-200 w-full mt-3" role="group" aria-label="Pagamentos">
+                        <div class="stat min-w-0">
+                          <div class="stat-title whitespace-normal">Total pago</div>
+                          <div id="financeRevenue" class="stat-value display whitespace-normal break-words text-xl text-success">R$ 0,00</div>
                         </div>
-                        <div class="min-w-0 rounded-2xl border border-base-content/10 bg-base-200 p-5">
-                          <div class="mono text-[10px] font-bold uppercase tracking-wider text-base-content/50">Pagamentos</div>
-                          <div id="financeSales" class="display text-2xl font-bold mt-3 break-words">0</div>
+                        <div class="stat min-w-0">
+                          <div class="stat-title whitespace-normal">Pagamentos</div>
+                          <div id="financeSales" class="stat-value display whitespace-normal break-words text-xl">0</div>
                         </div>
-                        <div class="min-w-0 rounded-2xl border border-base-content/10 bg-base-200 p-5">
-                          <div class="mono text-[10px] font-bold uppercase tracking-wider text-base-content/50">Média por pagamento</div>
-                          <div id="financeAverage" class="display text-2xl font-bold mt-3 break-words">R$ 0,00</div>
+                        <div class="stat min-w-0">
+                          <div class="stat-title whitespace-normal">Média por pagamento</div>
+                          <div id="financeAverage" class="stat-value display whitespace-normal break-words text-xl">R$ 0,00</div>
                         </div>
                       </div>
                     </section>
                   </div>
 
-                  <div id="financeEmpty" class="hidden rounded-2xl border border-dashed border-base-content/15 bg-base-200 p-8 text-center text-sm text-base-content/50">
+                  <div id="financeEmpty" class="hidden alert text-sm">
                     Nenhum pagamento de chaves encontrado para esta loja no período.
                   </div>
                   <p class="text-[11px] text-base-content/40">Período calculado pelas datas registradas no servidor (UTC).</p>
@@ -715,12 +710,12 @@
         </div>
 
         <!-- Billing policy: native disclosure, collapsed by default. -->
-        <details id="billingNotice" class="border-t border-base-content/10 p-6 bg-base-300 shrink-0">
-          <summary class="cursor-pointer min-h-[44px] py-2 text-brand">
+        <details id="billingNotice" class="collapse collapse-arrow border-t border-base-content/10 bg-base-300 shrink-0">
+          <summary class="collapse-title">
             <span class="display text-sm font-bold tracking-tight text-base-content">Política de cobrança e uso</span>
             <span class="block text-xs text-base-content/60 mt-1">Consulte as regras de chaves, prazos, pagamentos e finanças.</span>
           </summary>
-          <div class="mt-4 max-h-[45vh] overflow-y-auto overscroll-contain pr-2" tabindex="0" role="region" aria-label="Regras de cobrança e uso">
+          <div class="collapse-content max-h-[45vh] overflow-y-auto overscroll-contain" tabindex="0" role="region" aria-label="Regras de cobrança e uso">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm text-base-content/60 leading-relaxed">
               <section aria-labelledby="billingCreationTitle">
                 <h3 id="billingCreationTitle" class="font-semibold text-base-content mb-2">Criação e valor da chave</h3>
@@ -785,15 +780,15 @@
         <div class="panel-editor-body grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-5 p-5 overflow-y-auto min-h-0">
           <fieldset id="panelEditorFields" class="min-w-0">
             <legend class="sr-only">Configurações de aparência</legend>
-            <div class="tabs tabs-boxed mb-5 flex-wrap" aria-label="Seções de personalização">
-              <button type="button" id="panelEditorTab-identity" class="tab tab-active">Identidade</button>
-              <button type="button" id="panelEditorTab-colors" class="tab">Cores</button>
-              <button type="button" id="panelEditorTab-style" class="tab">Estilo</button>
+            <div class="tabs tabs-boxed tabs-sm mb-5 w-fit max-w-full" role="tablist" aria-label="Seções de personalização">
+              <button type="button" id="panelEditorTab-identity" class="tab tab-active" role="tab" aria-controls="panelEditorSection-identity" aria-selected="true">Identidade</button>
+              <button type="button" id="panelEditorTab-colors" class="tab" role="tab" aria-controls="panelEditorSection-colors" aria-selected="false" tabindex="-1">Cores</button>
+              <button type="button" id="panelEditorTab-style" class="tab" role="tab" aria-controls="panelEditorSection-style" aria-selected="false" tabindex="-1">Estilo</button>
             </div>
-            <section id="panelEditorSection-identity" aria-label="Identidade da loja">
+            <section id="panelEditorSection-identity" role="tabpanel" aria-labelledby="panelEditorTab-identity" tabindex="0" aria-label="Identidade da loja">
               <div id="panelEditorIdentity" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
             </section>
-            <section id="panelEditorSection-colors" class="hidden" aria-label="Cores do painel">
+            <section id="panelEditorSection-colors" role="tabpanel" aria-labelledby="panelEditorTab-colors" tabindex="0" class="hidden" aria-label="Cores do painel">
               <p class="text-xs text-base-content/50 mb-3">Comece com um tema pronto e ajuste as cores como preferir.</p>
               <div class="flex flex-wrap gap-2 mb-5">
                 <button id="panelPreset-default" type="button" class="btn btn-sm btn-outline">Atual</button>
@@ -803,23 +798,27 @@
                 <button id="panelPreset-light" type="button" class="btn btn-sm btn-outline">Claro</button>
               </div>
               <div id="panelEditorColors" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
-              <details class="mt-5 rounded-xl border border-base-content/10 p-4">
-                <summary class="cursor-pointer text-sm font-semibold">Mais cores</summary>
-                <div id="panelEditorExtraColors" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4"></div>
+              <details class="collapse collapse-arrow bg-base-200 mt-5">
+                <summary class="collapse-title text-sm font-semibold">Mais cores</summary>
+                <div class="collapse-content">
+                  <div id="panelEditorExtraColors" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                </div>
               </details>
             </section>
-            <section id="panelEditorSection-style" class="hidden" aria-label="Estilo do painel">
+            <section id="panelEditorSection-style" role="tabpanel" aria-labelledby="panelEditorTab-style" tabindex="0" class="hidden" aria-label="Estilo do painel">
               <div id="panelEditorStyle" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
-              <details class="mt-5 rounded-xl border border-base-content/10 p-4">
-                <summary class="cursor-pointer text-sm font-semibold">Mais opções de estilo</summary>
-                <div id="panelEditorExtraStyle" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4"></div>
+              <details class="collapse collapse-arrow bg-base-200 mt-5">
+                <summary class="collapse-title text-sm font-semibold">Mais opções de estilo</summary>
+                <div class="collapse-content">
+                  <div id="panelEditorExtraStyle" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                </div>
               </details>
             </section>
           </fieldset>
           <aside class="min-w-0 lg:sticky lg:top-0 self-start" aria-label="Prévia da aparência">
             <p class="mono text-[10px] uppercase tracking-wider text-base-content/50 mb-3">Prévia · dados de exemplo</p>
-            <div id="panelPreview" class="panel-preview rounded-2xl border overflow-hidden">
-              <div class="panel-preview-header flex items-center gap-2 p-3 border-b">
+            <div id="panelPreview" class="panel-preview rounded-box border bg-base-200 text-base-content overflow-hidden">
+              <div class="panel-preview-header navbar min-h-0 gap-2 p-3 border-b bg-base-100">
                 <img id="panelPreviewLogo" class="hidden w-7 h-7 object-contain shrink-0" alt="" referrerpolicy="no-referrer" />
                 <div class="min-w-0">
                   <p id="panelPreviewName" class="font-bold text-sm break-words">Ring0x</p>
@@ -827,15 +826,19 @@
                 </div>
               </div>
               <div class="flex min-h-[260px]">
-                <div class="panel-preview-sidebar w-16 shrink-0 p-2 text-[9px] space-y-3"><p>Preços</p><p>Saldo</p><p>Loader</p></div>
+                <div class="w-16 shrink-0 p-2 text-[9px] space-y-3 bg-base-300"><p>Preços</p><p>Saldo</p><p>Loader</p></div>
                 <div class="p-3 min-w-0 flex-1">
                   <p class="text-[9px] mb-3">Gerar · Listar · Insights</p>
-                  <div id="panelPreviewCard" class="panel-preview-card border p-3">
-                    <p class="text-xs font-bold mb-2">Chaves de acesso</p>
-                    <p class="text-[10px] opacity-60 mb-3">Seu painel, com a identidade da sua loja.</p>
-                    <span id="panelPreviewButton" class="block text-center text-[10px] font-semibold p-2">Criar chave</span>
+                  <div id="panelPreviewCard" class="panel-preview-card card card-compact card-bordered bg-base-100">
+                    <div class="card-body p-3">
+                      <p class="card-title text-xs">Chaves de acesso</p>
+                      <p class="text-[10px] opacity-60">Seu painel, com a identidade da sua loja.</p>
+                      <div class="card-actions">
+                        <span id="panelPreviewButton" class="btn btn-primary btn-xs">Criar chave</span>
+                      </div>
+                    </div>
                   </div>
-                  <div class="flex flex-wrap gap-2 text-[9px] mt-3"><span id="panelPreviewSuccess">Ativa</span><span id="panelPreviewWarning">Atenção</span><span id="panelPreviewError">Erro</span></div>
+                  <div class="flex flex-wrap gap-2 mt-3"><span id="panelPreviewSuccess" class="badge badge-success badge-outline badge-xs">Ativa</span><span id="panelPreviewWarning" class="badge badge-warning badge-outline badge-xs">Atenção</span><span id="panelPreviewError" class="badge badge-error badge-outline badge-xs">Erro</span></div>
                 </div>
               </div>
             </div>
@@ -843,13 +846,13 @@
           </aside>
         </div>
         <div class="p-5 border-t border-base-content/10 shrink-0">
-          <p id="panelEditorError" role="alert" class="hidden text-sm text-error mb-3"></p>
+          <p id="panelEditorError" role="alert" class="hidden alert alert-error text-sm mb-3"></p>
           <p id="panelEditorStatus" role="status" aria-live="polite" class="text-xs text-base-content/50 mb-3">Personalização válida somente para esta loja.</p>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="panelEditorReset" class="btn btn-sm btn-ghost">Restaurar padrão</button>
             <div class="flex gap-2 ml-auto">
               <button type="button" id="panelEditorCancel" class="btn btn-sm btn-outline">Cancelar</button>
-              <button type="submit" id="panelEditorSave" class="btn btn-sm btn-brand">Salvar aparência</button>
+              <button type="submit" id="panelEditorSave" data-store-brand class="btn btn-sm btn-primary">Salvar aparência</button>
             </div>
           </div>
         </div>
@@ -870,10 +873,10 @@
           <input id="pixCouponDraft" type="text" maxlength="18" autocomplete="off" autocapitalize="characters" spellcheck="false"
             aria-describedby="pixCouponHelp" placeholder="Digite seu cupom" class="input input-bordered w-full uppercase mono" />
         </div>
-        <div class="flex flex-wrap justify-end gap-2">
+        <div class="modal-action mt-0 flex-wrap gap-2">
           <button id="btnRemovePixCoupon" type="button" class="btn btn-ghost btn-sm hidden">Remover cupom</button>
           <button id="btnCancelPixCoupon" type="button" class="btn btn-ghost btn-sm">Cancelar</button>
-          <button type="submit" class="btn btn-brand btn-sm">Usar cupom</button>
+          <button type="submit" data-store-brand class="btn btn-primary btn-sm">Usar cupom</button>
         </div>
       </form>
     </div>
@@ -883,19 +886,12 @@
   <!-- Revisão de criação de chaves -->
   <dialog id="modalCreateReview" class="modal" aria-labelledby="createReviewTitle">
     <div class="modal-box w-11/12 max-w-lg max-h-[90dvh] overflow-y-auto">
-      <header class="flex items-start gap-3">
-        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-brand/10 text-brand">
-          <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7h.01M21 7a5 5 0 0 1-6.5 4.77L8 18H5v-3l6.23-6.5A5 5 0 1 1 21 7Z" />
-          </svg>
-        </span>
-        <div class="min-w-0">
-          <h2 id="createReviewTitle" class="display text-xl font-bold">Revisar criação</h2>
-          <p class="mt-1 text-sm text-base-content/60">Confira os dados antes de gerar as chaves.</p>
-        </div>
+      <header>
+        <h2 id="createReviewTitle" class="display text-xl font-bold">Revisar criação</h2>
+        <p class="mt-1 text-sm text-base-content/60">Confira os dados antes de gerar as chaves.</p>
       </header>
 
-      <section class="mt-5 rounded-xl border border-base-content/10 bg-base-200 p-4" aria-label="Detalhes das chaves">
+      <section class="card card-bordered mt-5 bg-base-200 p-4" aria-label="Detalhes das chaves">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p class="mono text-[10px] font-bold uppercase tracking-wider text-base-content/60">Produto</p>
@@ -916,21 +912,21 @@
         </dl>
         <div class="mt-3 border-t border-base-content/10 pt-3">
           <p class="text-xs text-base-content/60">Formato da chave</p>
-          <code id="createReviewPattern" class="mt-1 block break-all rounded-lg bg-base-100 px-3 py-2 mono text-xs"></code>
+          <code id="createReviewPattern" class="mt-1 block break-all mono text-xs"></code>
         </div>
       </section>
 
-      <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand/20 bg-brand/10 px-4 py-3">
-        <div>
-          <p class="text-sm font-semibold">Custo total</p>
-          <p id="createReviewCostNote" class="text-xs text-base-content/60">Adicionado ao saldo devedor após a criação.</p>
+      <div class="stats mt-4 w-full bg-base-200">
+        <div class="stat min-w-0">
+          <p class="stat-title">Custo total</p>
+          <strong id="createReviewTotal" class="stat-value whitespace-normal break-words mono text-xl text-brand"></strong>
+          <p id="createReviewCostNote" class="stat-desc whitespace-normal">Adicionado ao saldo devedor após a criação.</p>
         </div>
-        <strong id="createReviewTotal" class="mono text-xl text-brand"></strong>
       </div>
 
-      <form method="dialog" class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <form method="dialog" class="modal-action grid grid-cols-1 gap-2 sm:grid-cols-2">
         <button type="submit" value="cancel" class="btn btn-ghost" autofocus>Voltar e corrigir</button>
-        <button id="createReviewAccept" type="submit" value="create" class="btn btn-brand"></button>
+        <button id="createReviewAccept" type="submit" value="create" data-store-brand class="btn btn-primary"></button>
       </form>
     </div>
     <form method="dialog" class="modal-backdrop"><button value="cancel">Fechar revisão</button></form>
@@ -1044,7 +1040,7 @@
           <textarea id="manualFinanceDescription" maxlength="1000" rows="2" placeholder="Detalhes do pagamento"
             class="textarea textarea-bordered w-full min-w-0"></textarea>
         </div>
-        <div class="rounded-xl border border-base-content/10 bg-base-200 p-4">
+        <div class="card card-bordered bg-base-200 p-4">
           <label for="manualFinanceSettleDebt" class="flex items-start gap-3 cursor-pointer min-h-[44px]">
             <input id="manualFinanceSettleDebt" type="checkbox"
               aria-describedby="manualFinanceSettlementHelp" class="checkbox checkbox-success shrink-0 mt-0.5" />
@@ -1073,14 +1069,14 @@
           <input id="editKeyPrefixInput" class="input input-bordered mono w-full" type="text" required
             autocomplete="off" spellcheck="false" aria-describedby="editKeyPrefixPreview" />
         </label>
-        <div class="rounded-lg bg-base-200 px-3 py-2">
+        <div class="card card-bordered bg-base-200 px-3 py-2">
           <span class="text-xs text-base-content/60">Prévia</span>
           <code id="editKeyPrefixPreview" class="block break-all mono text-sm" aria-live="polite"></code>
         </div>
       </form>
       <div class="modal-action">
         <form method="dialog"><button class="btn">Cancelar</button></form>
-        <button id="btnSaveKeyPrefix" type="submit" form="editKeyPrefixForm" class="btn btn-brand">Salvar prefixo</button>
+        <button id="btnSaveKeyPrefix" type="submit" form="editKeyPrefixForm" data-store-brand class="btn btn-primary">Salvar prefixo</button>
       </div>
     </div>
     <form method="dialog" class="modal-backdrop"><button>Fechar</button></form>
@@ -1133,18 +1129,18 @@
 
   <script src="revendas/appearance.js"></script>
   <script src="revendas/customizer-fields.js"></script>
-  <script src="revendas/customizer.js"></script>
+  <script src="revendas/customizer.js?v=daisyui4"></script>
   <script defer src="revendas/api.js"></script>
   <script defer src="revendas/ui.js"></script>
   <script defer src="revendas/pricing.js"></script>
   <script defer src="revendas/session.js"></script>
-  <script defer src="revendas/payments.js"></script>
+  <script defer src="revendas/payments.js?v=daisyui4"></script>
   <script defer src="revendas/keys-create.js"></script>
-  <script defer src="revendas/keys-list.js"></script>
+  <script defer src="revendas/keys-list.js?v=daisyui4"></script>
   <script defer src="revendas/key-actions.js?v=20261130"></script>
   <script defer src="revendas/insights.js"></script>
-  <script defer src="revendas/finance.js"></script>
-  <script defer src="revendas/panel.js"></script>
+  <script defer src="revendas/finance.js?v=daisyui4"></script>
+  <script defer src="revendas/panel.js?v=daisyui4"></script>
 </body>
 
 </html>

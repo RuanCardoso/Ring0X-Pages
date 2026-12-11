@@ -155,16 +155,19 @@
       const draft = _panelEditorSession.draft;
       const appearance = draft.appearance;
       const preview = document.getElementById('panelPreview');
-      for (const [field, variable] of Object.entries({ base200:'page', base100:'card', base300:'sidebar', baseContent:'text',
-        brand:'brand', brandContent:'brand-text', success:'success', warning:'warning', error:'error' })) {
-        const value = panelColorComponents(appearance.colors[field]) ? appearance.colors[field] : DEFAULT_PANEL_SETTINGS.appearance.colors[field];
-        preview.style.setProperty('--pv-' + variable, value);
+      const previewColors = {
+        base100: '--b1', base200: '--b2', base300: '--b3', baseContent: '--bc',
+        brand: '--p', brandContent: '--pc', success: '--su', warning: '--wa', error: '--er'
+      };
+      for (const [field, variable] of Object.entries(previewColors)) {
+        const value = panelColorComponents(appearance.colors[field]) ?? panelColorComponents(DEFAULT_PANEL_SETTINGS.appearance.colors[field]);
+        preview.style.setProperty(variable, value);
       }
       preview.style.setProperty('--pv-border', `oklch(${panelColorComponents(appearance.colors.baseContent) ?? panelColorComponents(DEFAULT_PANEL_SETTINGS.appearance.colors.baseContent)} / ${appearance.opacity.border})`);
       preview.style.setProperty('--pv-font', appearance.fonts.body);
       preview.style.setProperty('--pv-heading', appearance.fonts.heading);
-      preview.style.setProperty('--pv-box-radius', appearance.radii.box);
-      preview.style.setProperty('--pv-button-radius', appearance.radii.button);
+      preview.style.setProperty('--rounded-box', appearance.radii.box);
+      preview.style.setProperty('--rounded-btn', appearance.radii.button);
       preview.style.setProperty('--pv-shadow', appearance.effects.cardShadow);
       document.getElementById('panelPreviewName').textContent = draft.branding.displayName || 'Sua loja';
       document.getElementById('panelPreviewSubtitle').textContent = draft.branding.subtitle;
@@ -178,8 +181,12 @@
 
     function switchPanelEditorTab(tab) {
       for (const id of ['identity', 'colors', 'style']) {
-        document.getElementById('panelEditorTab-' + id).classList.toggle('tab-active', id === tab);
-        document.getElementById('panelEditorSection-' + id).classList.toggle('hidden', id !== tab);
+        const selected = id === tab;
+        const button = document.getElementById('panelEditorTab-' + id);
+        button.classList.toggle('tab-active', selected);
+        button.setAttribute('aria-selected', String(selected));
+        button.tabIndex = selected ? 0 : -1;
+        document.getElementById('panelEditorSection-' + id).classList.toggle('hidden', !selected);
       }
     }
 

@@ -1,12 +1,7 @@
-    .panel-preview { background: var(--pv-page); color: var(--pv-text); border-color: var(--pv-border); font-family: var(--pv-font); }
-    .panel-preview-header, .panel-preview-card { background: var(--pv-card); border-color: var(--pv-border); }
-    .panel-preview-sidebar { background: var(--pv-sidebar); }
+    .panel-preview { font-family: var(--pv-font); }
+    .panel-preview, .panel-preview-header, .panel-preview-card { border-color: var(--pv-border); }
     #panelPreviewName { font-family: var(--pv-heading); }
-    #panelPreviewCard { border-radius: var(--pv-box-radius); box-shadow: var(--pv-shadow); }
-    #panelPreviewButton { background: var(--pv-brand); color: var(--pv-brand-text); border-radius: var(--pv-button-radius); }
-    #panelPreviewSuccess { color: var(--pv-success); }
-    #panelPreviewWarning { color: var(--pv-warning); }
-    #panelPreviewError { color: var(--pv-error); }
+    #panelPreviewCard { box-shadow: var(--pv-shadow); }
     #panelEditorDialog .modal-backdrop button { width: 100%; height: 100%; }
     #panelEditorDialog input[type="color"] { width: 100%; height: 2.75rem; padding: 0.25rem; cursor: pointer; }
     #panelEditorDialog input[type="range"] { width: 100%; }

@@ -1,19 +1,26 @@
 const TAB_IDS = ['admin', 'list', 'insights', 'finance'];
+const drawerToggle = document.getElementById('pricingDrawerToggle');
+const sidebarToggle = document.getElementById('sidebarToggle');
+const sidebarClose = document.getElementById('sidebarClose');
+const pricingSidebar = document.getElementById('pricingSidebar');
+const desktopLayout = matchMedia('(min-width: 1024px)');
 
-function toggleSidebar() {
-  const sidebar = document.getElementById('pricingSidebar');
-  const button = document.getElementById('sidebarToggle');
-  const isOpen = sidebar.classList.toggle('is-open');
-  button.setAttribute('aria-expanded', String(isOpen));
+function syncPricingDrawer(restoreFocus = true) {
+  const isOpen = drawerToggle.checked && !desktopLayout.matches;
+  sidebarToggle.setAttribute('aria-expanded', String(isOpen));
+  document.getElementById('panelHeader').inert = isOpen;
+  document.getElementById('contentArea').inert = isOpen;
+  pricingSidebar.inert = !desktopLayout.matches && !isOpen;
+  if (isOpen) sidebarClose.focus();
+  else if (restoreFocus) sidebarToggle.focus();
 }
 
 function switchTab(t) {
   document.querySelectorAll('#panelTabs .tab').forEach((b, i) => {
-    if (TAB_IDS[i] === t) {
-      b.classList.add('tab-active');
-    } else {
-      b.classList.remove('tab-active');
-    }
+    const selected = TAB_IDS[i] === t;
+    b.classList.toggle('tab-active', selected);
+    b.setAttribute('aria-selected', String(selected));
+    b.tabIndex = selected ? 0 : -1;
   });
   TAB_IDS.forEach(id => {
     const panel = document.getElementById('panel-' + id);
@@ -31,7 +38,39 @@ function switchTab(t) {
   if (t === 'finance' && !_financesLoaded) loadFinances();
 }
 
-document.getElementById('sidebarToggle').addEventListener('click', () => toggleSidebar());
+sidebarToggle.addEventListener('click', () => drawerToggle.click());
+sidebarClose.addEventListener('click', () => drawerToggle.click());
+drawerToggle.addEventListener('change', () => syncPricingDrawer());
+desktopLayout.addEventListener('change', () => {
+  drawerToggle.checked = false;
+  syncPricingDrawer(false);
+});
+pricingSidebar.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && drawerToggle.checked) {
+    event.preventDefault();
+    drawerToggle.click();
+  }
+});
+syncPricingDrawer(false);
+
+document.querySelectorAll('[role="tablist"]').forEach(tablist => {
+  const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+  tablist.addEventListener('keydown', event => {
+    const index = tabs.indexOf(event.target);
+    if (index < 0) return;
+    let target;
+    switch (event.key) {
+      case 'ArrowLeft': target = (index + tabs.length - 1) % tabs.length; break;
+      case 'ArrowRight': target = (index + 1) % tabs.length; break;
+      case 'Home': target = 0; break;
+      case 'End': target = tabs.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    tabs[target].focus();
+  });
+});
+
 document.getElementById('btnPanelCustomize').addEventListener('click', () => StorePanelCustomizer.open());
 document.getElementById('tab-admin').addEventListener('click', () => switchTab('admin'));
 document.getElementById('tab-list').addEventListener('click', () => switchTab('list'));

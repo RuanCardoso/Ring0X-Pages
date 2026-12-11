@@ -166,16 +166,14 @@ function clearFilters() {
   applyFilters();
 }
 
-function statusPill(kind, label) {
+function statusBadge(kind, label) {
   const styles = {
-    success: 'bg-success/15 text-success',
-    warning: 'bg-warning/15 text-warning',
-    error: 'bg-error/15 text-error',
-    neutral: 'bg-base-content/10 text-base-content/50',
+    success: 'badge-success',
+    warning: 'badge-warning',
+    error: 'badge-error',
+    neutral: 'badge-neutral',
   };
-  return `<span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide ${styles[kind]}">
-    <span class="w-1.5 h-1.5 rounded-full ${kind === 'neutral' ? 'bg-base-content/40' : 'bg-current'}"></span>${label}
-  </span>`;
+  return `<span class="badge badge-sm badge-outline ${styles[kind]}">${label}</span>`;
 }
 
 const keyContextMenu = document.getElementById('keyContextMenu');
@@ -243,25 +241,25 @@ function renderTable(items) {
 
     let statusHtml = '';
     let actionBtn = '';
-    const freezeBtnClass = 'btn btn-xs rounded-full px-3 font-semibold btn-outline btn-warning border-warning/40 hover:border-warning';
-    const resumeBtnClass = 'btn btn-xs rounded-full px-3 font-semibold btn-outline btn-success border-success/40 hover:border-success';
+    const freezeBtnClass = 'btn btn-xs btn-outline btn-warning';
+    const resumeBtnClass = 'btn btn-xs btn-outline btn-success';
     if (status === 'congelada') {
-      statusHtml = statusPill('warning', 'Congelada');
+      statusHtml = statusBadge('warning', 'Congelada');
       if (!isTest) actionBtn = `<button class="${resumeBtnClass}" data-freeze="false">Retomar</button>`;
     } else if (status === 'ativa' || status === 'expirado') {
       if (status === 'expirado') {
-        statusHtml = statusPill('error', 'Expirado');
+        statusHtml = statusBadge('error', 'Expirado');
       } else {
-        statusHtml = statusPill('success', 'Ativa');
+        statusHtml = statusBadge('success', 'Ativa');
       }
       if (!isTest) actionBtn = `<button class="${freezeBtnClass}" data-freeze="true">Congelar</button>`;
     } else if (status === 'revogada') {
-      statusHtml = statusPill('error', 'Revogada');
+      statusHtml = statusBadge('error', 'Revogada');
     } else {
-      statusHtml = statusPill('neutral', 'Inativa');
+      statusHtml = statusBadge('neutral', 'Inativa');
     }
 
-    return `<tr data-key="${safeKey}" data-product="${ptCode}" class="key-row group hover:bg-brand/[0.04] cursor-pointer transition-colors">
+    return `<tr data-key="${safeKey}" data-product="${ptCode}" class="key-row group hover cursor-pointer transition-colors">
       <td data-label="Key" class="py-3 pl-5">
         <div class="flex items-center gap-2">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-3.5 h-3.5 shrink-0 text-base-content/25 group-hover:text-brand transition-colors">

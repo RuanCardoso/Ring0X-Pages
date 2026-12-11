@@ -162,19 +162,14 @@ function setPayMethod(m) {
   const creditBtn = document.getElementById('btnMethodCredit');
   const cpfWrap = document.getElementById('cpfWrap');
 
-  if (m === 'pix') {
-    pixBtn.classList.remove('btn-neutral');
-    pixBtn.classList.add('btn-brand');
-    creditBtn.classList.remove('btn-brand');
-    creditBtn.classList.add('btn-neutral');
-    cpfWrap.classList.remove('hidden');
-  } else {
-    creditBtn.classList.remove('btn-neutral');
-    creditBtn.classList.add('btn-brand');
-    pixBtn.classList.remove('btn-brand');
-    pixBtn.classList.add('btn-neutral');
-    cpfWrap.classList.add('hidden');
-  }
+  const isPix = m === 'pix';
+  pixBtn.classList.toggle('btn-primary', isPix);
+  pixBtn.classList.toggle('btn-neutral', !isPix);
+  pixBtn.setAttribute('aria-pressed', String(isPix));
+  creditBtn.classList.toggle('btn-primary', !isPix);
+  creditBtn.classList.toggle('btn-neutral', isPix);
+  creditBtn.setAttribute('aria-pressed', String(!isPix));
+  cpfWrap.classList.toggle('hidden', !isPix);
 }
 
 let _lastPixCode = '';

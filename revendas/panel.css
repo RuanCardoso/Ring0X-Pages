@@ -11,21 +11,6 @@ html[data-show-annual="false"] .annual-plan {
   font-family: var(--panel-font-heading);
 }
 
-.tabs-boxed {
-  display: inline-flex !important;
-  width: fit-content !important;
-}
-
-.tabs-boxed .tab {
-  flex: 0 0 auto !important;
-  width: auto !important;
-}
-
-#panelTabs .tabs-boxed {
-  max-width: 100%;
-  flex-wrap: wrap;
-}
-
 /* ---- Ring0x custom palette (overrides daisyUI's stock "dark" theme) ---- */
 [data-theme="dark"] {
   color-scheme: dark;
@@ -63,19 +48,23 @@ html[data-show-annual="false"] .annual-plan {
 
 /* Native popover keeps notices above modal dialogs without blocking their controls. */
 #toast {
-  position: fixed;
-  inset: auto 0 0 auto;
   margin: 0;
   border: 0;
-  padding: 1rem;
   width: fit-content;
+  min-width: 0;
   max-width: min(420px, calc(100vw - 1rem));
+  white-space: normal;
   background: transparent;
   color: inherit;
   pointer-events: none;
 }
+#toast:empty { display: none; }
 #toast .alert { overflow-wrap: anywhere; }
 #toast::backdrop { background: transparent; pointer-events: none; }
+
+#keyContextMenu:not(:popover-open) {
+  display: none;
+}
 
 @media (max-width: 1365px) {
   #mainContent {
@@ -84,26 +73,13 @@ html[data-show-annual="false"] .annual-plan {
 }
 
 @media (max-width: 1023px) {
+  body:has(#pricingDrawerToggle:checked) {
+    overflow: hidden;
+  }
+
   #appShell {
     height: auto;
     min-height: 100dvh;
-  }
-
-  #mainLayout {
-    flex-direction: column;
-    overflow: visible;
-  }
-
-  #pricingSidebar {
-    width: 100%;
-    max-height: none;
-    overflow: visible;
-    border-right: 0;
-    border-bottom: 1px solid oklch(var(--bc) / 0.1);
-  }
-
-  #pricingSidebar.is-open {
-    display: flex;
   }
 
   #contentArea,
@@ -122,12 +98,8 @@ html[data-show-annual="false"] .annual-plan {
     padding: var(--panel-pagePaddingMobile, 1rem);
   }
 
-  #mainContent .card-body {
+  #mainContent .card:not(.card-compact) > .card-body {
     padding: var(--panel-cardPaddingMobile, 1rem);
-  }
-
-  #panelTabs {
-    flex-wrap: wrap;
   }
 
   #createFields {
@@ -230,10 +202,6 @@ html[data-show-annual="false"] .annual-plan {
 
   #keysBody tr.key-row td .btn {
     min-height: 2.25rem;
-  }
-
-  #billingNotice {
-    padding: 1rem;
   }
 
   .modal-box {

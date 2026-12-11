@@ -47,7 +47,7 @@ function setFinancePeriod(period) {
   ['day', 'week', 'month', 'year', 'all'].forEach(value => {
     const button = document.getElementById('financePeriod-' + value);
     button.setAttribute('aria-pressed', String(value === period));
-    button.classList.toggle('btn-brand', value === period);
+    button.classList.toggle('btn-primary', value === period);
     button.classList.toggle('btn-outline', value !== period);
     button.classList.toggle('border-base-content/20', value !== period);
   });
