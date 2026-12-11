@@ -29,7 +29,6 @@ function updateSeasonGreeting() {
   const today = new Date();
   const isSeasonal = today >= new Date(2026, 11, 11) && today < new Date(2027, 0, 8);
   document.getElementById('panelSeasonGreeting').classList.toggle('hidden', !isSeasonal);
-  document.getElementById('panelHeader').classList.toggle('is-seasonal', isSeasonal);
 }
 
 panelTabs.forEach((tab, index) => {
