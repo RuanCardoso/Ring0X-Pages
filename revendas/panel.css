@@ -21,11 +21,6 @@ html[data-show-annual="false"] .annual-plan {
   width: auto !important;
 }
 
-#panelTabs .tabs-boxed {
-  max-width: 100%;
-  flex-wrap: wrap;
-}
-
 /* ---- Ring0x custom palette (overrides daisyUI's stock "dark" theme) ---- */
 [data-theme="dark"] {
   color-scheme: dark;
@@ -77,10 +72,259 @@ html[data-show-annual="false"] .annual-plan {
 #toast .alert { overflow-wrap: anywhere; }
 #toast::backdrop { background: transparent; pointer-events: none; }
 
-@media (max-width: 1365px) {
-  #mainContent {
-    max-width: 100%;
+#appShell {
+  height: 100dvh;
+}
+
+#panelHeader {
+  --panel-season-ink: oklch(81% 0.065 78);
+  flex-shrink: 0;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+  padding: 0.9rem var(--panel-pagePaddingDesktop, 1.5rem);
+}
+
+[data-theme="light"] #panelHeader {
+  --panel-season-ink: oklch(47% 0.08 72);
+}
+
+#panelHeader.is-seasonal {
+  box-shadow: inset 0 1px oklch(72% 0.09 78 / 0.65);
+}
+
+#panelBrand {
+  flex: 1 1 13rem;
+  min-width: 0;
+}
+
+#panelSubtitle {
+  overflow-wrap: anywhere;
+}
+
+.panel-header-actions,
+.panel-nav-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+#panelSeasonGreeting {
+  color: var(--panel-season-ink);
+  padding-inline: 0.6rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+#panelSeasonGreeting::before {
+  display: inline-block;
+  width: 0.35rem;
+  height: 0.35rem;
+  margin: 0 0.5rem 0.1rem 0;
+  background: currentColor;
+  content: "";
+  transform: rotate(45deg);
+}
+
+#panelTabs {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding-inline: var(--panel-pagePaddingDesktop, 1.5rem);
+  background: oklch(var(--b1));
+  border-bottom: 1px solid oklch(var(--bc) / var(--panel-opacity-border, 0.1));
+}
+
+#panelTabs [role="tablist"] {
+  display: flex;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+#panelTabs .tab {
+  height: auto;
+  min-height: 2.75rem;
+  padding: 0.65rem clamp(0.5rem, 1vw, 0.9rem);
+  border: 0;
+  border-bottom: var(--tab-border, 1px) solid transparent;
+  border-radius: var(--tab-radius, 0.5rem) var(--tab-radius, 0.5rem) 0 0;
+  color: oklch(var(--bc) / 0.7);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+#panelTabs .tab:hover,
+#panelTabs .tab[aria-selected="true"] {
+  background: oklch(var(--brand) / 0.09);
+  color: oklch(var(--bc));
+}
+
+#panelTabs .tab[aria-selected="true"] {
+  border-bottom-color: oklch(var(--brand));
+}
+
+#panelTabs .tab:focus-visible {
+  outline: 2px solid oklch(var(--bc) / 0.75);
+  outline-offset: -3px;
+}
+
+#pricingSidebar {
+  flex-shrink: 0;
+  gap: 1.125rem;
+}
+
+#pricingSidebar .menu {
+  width: 100%;
+}
+
+#pricingSidebar .menu li > div {
+  gap: 0.4rem;
+  padding-inline: 0.6rem;
+  cursor: default;
+}
+
+.panel-sidebar-title {
+  margin-bottom: 0.55rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+#panelBalance {
+  padding: 0.875rem;
+  background-image: linear-gradient(145deg, oklch(var(--brand) / 0.08), transparent 75%);
+}
+
+.panel-debt-value {
+  font-size: clamp(1.375rem, 2.4vw, 2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+#paySeg > .btn {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 0.25rem;
+}
+
+#panelPriceCalculator,
+#billingNotice {
+  border-radius: var(--rounded-box, 1rem);
+}
+
+#panelPriceCalculator > summary {
+  min-height: 2.75rem;
+  padding: 0.65rem;
+}
+
+.panel-calculator-content {
+  padding: 0 0.65rem 0.65rem;
+}
+
+#contentArea {
+  background-image: radial-gradient(ellipse 42rem 18rem at 0 0, oklch(var(--brand) / 0.05), transparent);
+}
+
+.panel-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.panel-section-title {
+  font: 700 clamp(1.65rem, 3vw, 2.4rem)/1.12 var(--panel-font-heading);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+#createCard {
+  container-type: inline-size;
+}
+
+#createCard .card-body {
+  gap: 1.2rem;
+}
+
+#createFields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.panel-prefix-config {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+}
+
+@container (max-width: 38rem) {
+  .panel-prefix-config {
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+
+@container (max-width: 29rem) {
+  #createFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.panel-create-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem;
+  background: oklch(var(--b2));
+  border: 1px solid oklch(var(--bc) / var(--panel-opacity-border, 0.1));
+  border-radius: var(--rounded-box, 1rem);
+}
+
+.panel-create-total {
+  display: block;
+  flex: 1 1 15rem;
+  min-width: 0;
+  padding: 0.25rem 0.55rem;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  text-align: left;
+}
+
+#createCost {
+  overflow-wrap: anywhere;
+}
+
+#billingNotice {
+  margin-top: 1rem;
+  padding: 0.45rem 1rem;
+}
+
+#billingNotice > div {
+  margin-block: 0.5rem 0.75rem;
+}
+
+#panel-list .card-body {
+  gap: 0.85rem;
+}
+
+#listActions {
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid oklch(var(--bc) / var(--panel-opacity-border, 0.1));
+}
+
+#loginGate {
+  background-image: radial-gradient(ellipse 38rem 25rem at 50% 35%, oklch(var(--brand) / 0.11), transparent);
+}
+
+#loginGate .panel-section-title {
+  margin-bottom: 0.5rem;
 }
 
 @media (max-width: 1023px) {
@@ -118,6 +362,37 @@ html[data-show-annual="false"] .annual-plan {
 }
 
 @media (max-width: 767px) {
+  #panelHeader {
+    flex-wrap: wrap;
+    padding: 0.75rem var(--panel-pagePaddingMobile, 1rem);
+  }
+
+  #panelBrand {
+    flex-basis: 100%;
+  }
+
+  #panelTabs {
+    flex-direction: column;
+    align-items: stretch;
+    padding-inline: var(--panel-pagePaddingMobile, 1rem);
+  }
+
+  .panel-nav-actions {
+    justify-content: space-between;
+    padding-bottom: 0.5rem;
+  }
+
+  #panelTabs [role="tablist"] {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  #panelTabs .tab {
+    padding-inline: 0.1rem;
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+  }
+
   #mainContent {
     padding: var(--panel-pagePaddingMobile, 1rem);
   }
@@ -126,22 +401,13 @@ html[data-show-annual="false"] .annual-plan {
     padding: var(--panel-cardPaddingMobile, 1rem);
   }
 
-  #panelTabs {
-    flex-wrap: wrap;
-  }
-
-  #createFields {
-    grid-template-columns: 1fr;
-  }
-
-  #listActions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .panel-nav-actions .btn {
+    min-height: 2.75rem;
   }
 
   #listActions .btn {
     height: auto;
-    min-height: 2.75rem;
+    min-height: 2.5rem;
     white-space: normal;
   }
 
@@ -232,10 +498,6 @@ html[data-show-annual="false"] .annual-plan {
     min-height: 2.25rem;
   }
 
-  #billingNotice {
-    padding: 1rem;
-  }
-
   .modal-box {
     width: calc(100vw - 2rem);
     max-height: calc(100dvh - 2rem);
@@ -247,15 +509,8 @@ html[data-show-annual="false"] .annual-plan {
 }
 
 @media (max-width: 479px) {
-  #appShell > .navbar {
-    flex-wrap: wrap;
-    height: auto;
-    padding-top: 0.75rem;
-    padding-bottom: 0.75rem;
-  }
-
-  #listActions {
-    grid-template-columns: 1fr;
+  #btnCreate {
+    width: 100%;
   }
 
   #freezeActions {

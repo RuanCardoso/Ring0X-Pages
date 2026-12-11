@@ -74,7 +74,7 @@
         },
         "layout": {
           "sidebarWidth": "268px",
-          "contentMaxWidth": "80%",
+          "contentMaxWidth": "100%",
           "pagePaddingDesktop": "1.5rem",
           "pagePaddingMobile": "1rem",
           "cardPaddingDesktop": "2rem",

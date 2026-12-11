@@ -1,4 +1,5 @@
 const TAB_IDS = ['admin', 'list', 'insights', 'finance'];
+const panelTabs = TAB_IDS.map(id => document.getElementById('tab-' + id));
 
 function toggleSidebar() {
   const sidebar = document.getElementById('pricingSidebar');
@@ -8,35 +9,47 @@ function toggleSidebar() {
 }
 
 function switchTab(t) {
-  document.querySelectorAll('#panelTabs .tab').forEach((b, i) => {
-    if (TAB_IDS[i] === t) {
-      b.classList.add('tab-active');
-    } else {
-      b.classList.remove('tab-active');
-    }
-  });
-  TAB_IDS.forEach(id => {
+  TAB_IDS.forEach((id, index) => {
+    const isActive = id === t;
+    const tab = panelTabs[index];
     const panel = document.getElementById('panel-' + id);
-    if (id === t) {
-      panel.classList.remove('hidden');
-      panel.classList.add('block');
-    } else {
-      panel.classList.add('hidden');
-      panel.classList.remove('block');
-    }
+    tab.classList.toggle('tab-active', isActive);
+    tab.setAttribute('aria-selected', String(isActive));
+    tab.tabIndex = isActive ? 0 : -1;
+    panel.classList.toggle('hidden', !isActive);
+    panel.classList.toggle('block', isActive);
   });
-  document.getElementById('billingNotice').classList.toggle('hidden', t !== 'admin');
+  document.getElementById('contentScroller').scrollTop = 0;
   if (t === 'list') doList(false);
   if (t === 'insights') loadInsights(false);
   if (t === 'finance' && !_financesLoaded) loadFinances();
 }
 
+function updateSeasonGreeting() {
+  const today = new Date();
+  const isSeasonal = today >= new Date(2026, 11, 11) && today < new Date(2027, 0, 8);
+  document.getElementById('panelSeasonGreeting').classList.toggle('hidden', !isSeasonal);
+  document.getElementById('panelHeader').classList.toggle('is-seasonal', isSeasonal);
+}
+
+panelTabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => switchTab(TAB_IDS[index]));
+  tab.addEventListener('keydown', event => {
+    let targetIndex;
+    switch (event.key) {
+      case 'ArrowLeft': targetIndex = (index - 1 + panelTabs.length) % panelTabs.length; break;
+      case 'ArrowRight': targetIndex = (index + 1) % panelTabs.length; break;
+      case 'Home': targetIndex = 0; break;
+      case 'End': targetIndex = panelTabs.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    panelTabs[targetIndex].focus();
+  });
+});
+
 document.getElementById('sidebarToggle').addEventListener('click', () => toggleSidebar());
 document.getElementById('btnPanelCustomize').addEventListener('click', () => StorePanelCustomizer.open());
-document.getElementById('tab-admin').addEventListener('click', () => switchTab('admin'));
-document.getElementById('tab-list').addEventListener('click', () => switchTab('list'));
-document.getElementById('tab-insights').addEventListener('click', () => switchTab('insights'));
-document.getElementById('tab-finance').addEventListener('click', () => switchTab('finance'));
 document.getElementById('panelEditorClose').addEventListener('click', () => StorePanelCustomizer.close());
 document.getElementById('panelEditorForm').addEventListener('submit', event => StorePanelCustomizer.save(event));
 document.getElementById('panelEditorTab-identity').addEventListener('click', () => StorePanelCustomizer.setTab('identity'));
@@ -57,6 +70,7 @@ StorePanelCustomizer.init({
   save: panelSettings => api('/admin/stores/panel-settings', { panelSettings }),
   onSaved: () => toast('Aparência salva!')
 });
+updateSeasonGreeting();
 initFinanceDates();
 loadToken();
 updateCalc();

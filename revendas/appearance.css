@@ -12,13 +12,11 @@
       color: oklch(var(--brand-content));
       outline-color: oklch(var(--brand));
     }
-    #appShell > .navbar { flex-wrap: wrap; }
-    #panelBrand { min-width: 0; max-width: min(50%, 24rem); }
     #panelStoreName { min-width: 0; overflow-wrap: anywhere; }
     #panelLogo { width: 2.25rem; height: 2.25rem; object-fit: contain; flex-shrink: 0; }
     #pricingSidebar { width: var(--panel-sidebarWidth, 268px); }
     #mainContent {
-      max-width: var(--panel-contentMaxWidth, 80%);
+      max-width: var(--panel-contentMaxWidth, 100%);
       padding: var(--panel-pagePaddingDesktop, 1.5rem);
     }
     .card .card-body { padding: var(--panel-cardPaddingDesktop, 2rem); }
