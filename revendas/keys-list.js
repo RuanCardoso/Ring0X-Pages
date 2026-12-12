@@ -11,6 +11,11 @@ const LIST_MAX_AGE_MS = 60 * 1000;
 const MOBILE_KEY_BATCH = 20;
 const DESKTOP_KEY_BATCH = 50;
 const mobileKeysMedia = window.matchMedia('(max-width: 767px)');
+const KEY_FILTER_SELECTS = ['filterStatus', 'filterPaymentStatus', 'filterProduct', 'filterDuration'];
+
+function getKeyPaymentStatus(item) {
+  return item.payment_status ?? item.PaymentStatus ?? item.paymentStatus;
+}
 
 function isListVisible() {
   return !document.getElementById('appShell').classList.contains('hidden') &&
@@ -117,11 +122,13 @@ function loadMoreKeys() {
 function applyFilters(resetLimit = true) {
   const q = (document.getElementById('filterSearch').value || '').trim().toLowerCase();
   const statusFilter = document.getElementById('filterStatus').value;
+  const paymentFilter = document.getElementById('filterPaymentStatus').value;
   const productFilter = document.getElementById('filterProduct').value;
   const durationFilter = document.getElementById('filterDuration').value;
 
   const filtered = _allKeyItems.filter(i => {
     if (statusFilter && getStatusKey(i) !== statusFilter) return false;
+    if (paymentFilter && getKeyPaymentStatus(i) !== paymentFilter) return false;
     const duration = (i.is_test ?? i.IsTest) === true ? '3H' : String(i.duration_days ?? i.DurationDays ?? '');
     if (durationFilter && duration !== durationFilter) return false;
     if (productFilter) {
@@ -156,14 +163,17 @@ function applyFilters(resetLimit = true) {
   const remaining = filtered.length - visible.length;
   btnLoadMore.classList.toggle('hidden', remaining <= 0);
   if (remaining > 0) btnLoadMore.textContent = `Carregar mais ${Math.min(keyBatchSize(), remaining)} chaves`;
+
+  const activeFilters = [statusFilter, paymentFilter, productFilter, durationFilter].filter(Boolean).length;
+  document.getElementById('activeKeyFilterCount').textContent = activeFilters ? `(${activeFilters})` : '';
+  document.getElementById('btnClearKeyFilters').classList.toggle('hidden', !q && !activeFilters);
 }
 
 function clearFilters() {
   document.getElementById('filterSearch').value = '';
-  document.getElementById('filterStatus').value = '';
-  document.getElementById('filterProduct').value = '';
-  document.getElementById('filterDuration').value = '';
+  for (const id of KEY_FILTER_SELECTS) document.getElementById(id).value = '';
   applyFilters();
+  document.getElementById(mobileKeysMedia.matches ? 'btnToggleKeyFilters' : 'filterSearch').focus();
 }
 
 function statusBadge(kind, label) {
@@ -238,7 +248,7 @@ function renderTable(items) {
     const pt = i.product_type ?? i.ProductType;
     const ptCode = resolveProductCode(pt) || 'PB';
     const productName = pt !== null && pt !== undefined ? productLabel(ptCode) : '—';
-    const paymentBadge = keyPaymentBadge(i.payment_status ?? i.PaymentStatus ?? i.paymentStatus);
+    const paymentBadge = keyPaymentBadge(getKeyPaymentStatus(i));
 
     let statusHtml = '';
     let actionBtn = '';
@@ -351,8 +361,12 @@ document.getElementById('btnTransferSelected').addEventListener('click', () => c
 document.getElementById('btnResetSelectedHwid').addEventListener('click', () => copySelectedToHwid());
 document.getElementById('btnCopyAllKeys').addEventListener('click', () => copyAllKeys());
 document.getElementById('filterSearch').addEventListener('input', () => applyFilters());
-document.getElementById('filterStatus').addEventListener('change', () => applyFilters());
-document.getElementById('filterProduct').addEventListener('change', () => applyFilters());
-document.getElementById('filterDuration').addEventListener('change', () => applyFilters());
+for (const id of KEY_FILTER_SELECTS) {
+  document.getElementById(id).addEventListener('change', () => applyFilters());
+}
+document.getElementById('btnToggleKeyFilters').addEventListener('click', event => {
+  const expanded = !document.getElementById('keyFilterOptions').classList.toggle('hidden');
+  event.currentTarget.setAttribute('aria-expanded', String(expanded));
+});
 document.getElementById('btnClearKeyFilters').addEventListener('click', () => clearFilters());
 document.getElementById('btnLoadMore').addEventListener('click', () => loadMoreKeys());

@@ -17,7 +17,7 @@
   <script src="revendas/tailwind-config.js"></script>
   <link href="revendas/appearance.css?v=daisyui4-insights" rel="stylesheet" />
   <link href="revendas/customizer.css?v=daisyui4" rel="stylesheet" />
-  <link href="revendas/panel.css?v=payment-badges-1" rel="stylesheet" />
+  <link href="revendas/panel.css?v=payment-filters-1" rel="stylesheet" />
 </head>
 
 <body class="min-h-screen bg-base-200">
@@ -438,36 +438,66 @@
                     <button id="btnCopyAllKeys" class="btn btn-outline btn-success">Copiar todas as chaves</button>
                   </div>
 
-                  <div id="filterBar" class="flex flex-wrap items-center gap-2 mb-4">
-                    <input id="filterSearch" type="text" placeholder="Buscar por key ou HWID..."
-                      class="input input-bordered input-sm mono flex-1 w-40 min-w-[160px]" />
-                    <select id="filterStatus" class="select select-bordered select-sm">
-                      <option value="">Todos os status</option>
-                      <option value="ativa">Ativa</option>
-                      <option value="congelada">Congelada</option>
-                      <option value="expirado">Expirado</option>
-                      <option value="inativa">Inativa</option>
-                      <option value="revogada">Revogada</option>
-                    </select>
-                    <select id="filterProduct" class="select select-bordered select-sm">
-                      <option value="">Todos os produtos</option>
-                      <option value="PB">PB</option>
-                      <option value="FAIRLIGHT">Fairlight</option>
-                      <option value="PUBG">PUBG - Full</option>
-                      <option value="PUBGESP">PUBG - ESP</option>
-                      <option value="PUBGMACRO">PUBG - Macro</option>
-                    </select>
-                    <select id="filterDuration" aria-label="Filtrar por duração da chave" class="select select-bordered select-sm">
-                      <option value="">Todas as durações</option>
-                      <option id="filterTestDuration" value="3H" hidden disabled>Teste · 3 horas</option>
-                      <option value="1">1 dia</option>
-                      <option value="7">7 dias</option>
-                      <option value="30">30 dias</option>
-                      <option value="90">90 dias</option>
-                      <option value="365">365 dias</option>
-                    </select>
-                    <button id="btnClearKeyFilters" class="btn btn-ghost btn-sm text-base-content/50">Limpar</button>
-                    <span class="mono text-[10px] text-base-content/40 ml-auto" id="filterCount"></span>
+                  <div class="flex flex-col gap-2 mb-4">
+                    <div class="flex items-center gap-2">
+                      <input id="filterSearch" type="search" aria-label="Buscar por chave ou HWID" placeholder="Chave ou HWID"
+                        class="input input-bordered input-sm mono flex-1 min-w-0" />
+                      <button id="btnToggleKeyFilters" type="button" class="btn btn-sm btn-outline shrink-0 md:hidden"
+                        aria-expanded="false" aria-controls="keyFilterOptions">
+                        Filtros <span id="activeKeyFilterCount" class="empty:hidden"></span>
+                      </button>
+                    </div>
+                    <div id="keyFilterOptions" role="group" aria-label="Filtros de chaves"
+                      class="hidden grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2 md:grid">
+                      <div class="form-control min-w-0">
+                        <label for="filterStatus" class="label px-0 py-1"><span class="label-text text-xs">Status</span></label>
+                        <select id="filterStatus" class="select select-bordered select-sm w-full min-w-0">
+                          <option value="">Todos</option>
+                          <option value="ativa">Ativa</option>
+                          <option value="congelada">Congelada</option>
+                          <option value="expirado">Expirado</option>
+                          <option value="inativa">Inativa</option>
+                          <option value="revogada">Revogada</option>
+                        </select>
+                      </div>
+                      <div class="form-control min-w-0">
+                        <label for="filterPaymentStatus" class="label px-0 py-1"><span class="label-text text-xs">Situação financeira</span></label>
+                        <select id="filterPaymentStatus" class="select select-bordered select-sm w-full min-w-0">
+                          <option value="">Todas</option>
+                          <option value="settled">Quitadas</option>
+                          <option value="open">Em aberto</option>
+                          <option value="no_charge">Sem cobrança</option>
+                          <option value="untracked">Sem registro</option>
+                        </select>
+                      </div>
+                      <div class="form-control min-w-0">
+                        <label for="filterProduct" class="label px-0 py-1"><span class="label-text text-xs">Produto</span></label>
+                        <select id="filterProduct" class="select select-bordered select-sm w-full min-w-0">
+                          <option value="">Todos</option>
+                          <option value="PB">PB</option>
+                          <option value="FAIRLIGHT">Fairlight</option>
+                          <option value="PUBG">PUBG - Full</option>
+                          <option value="PUBGESP">PUBG - ESP</option>
+                          <option value="PUBGMACRO">PUBG - Macro</option>
+                        </select>
+                      </div>
+                      <div class="form-control min-w-0">
+                        <label for="filterDuration" class="label px-0 py-1"><span class="label-text text-xs">Duração</span></label>
+                        <select id="filterDuration" class="select select-bordered select-sm w-full min-w-0">
+                          <option value="">Todas</option>
+                          <option id="filterTestDuration" value="3H" hidden disabled>Teste · 3 horas</option>
+                          <option value="1">1 dia</option>
+                          <option value="7">7 dias</option>
+                          <option value="30">30 dias</option>
+                          <option value="90">90 dias</option>
+                          <option value="365">365 dias</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span id="filterCount" role="status" class="text-xs text-base-content/60"></span>
+                      <button id="btnClearKeyFilters" type="button" class="hidden btn btn-ghost btn-sm">Limpar filtros</button>
+                    </div>
                   </div>
 
                   <div id="keyContextMenu" popover="auto" role="group" aria-label="Detalhes da chave"
@@ -1251,7 +1281,7 @@
   <script defer src="revendas/session.js?v=login-1"></script>
   <script defer src="revendas/payments.js?v=daisyui4"></script>
   <script defer src="revendas/keys-create.js"></script>
-  <script defer src="revendas/keys-list.js?v=payment-badges-1"></script>
+  <script defer src="revendas/keys-list.js?v=payment-filters-1"></script>
   <script defer src="revendas/key-actions.js?v=20261130"></script>
   <script defer src="revendas/insights.js?v=insights-1"></script>
   <script defer src="revendas/finance.js?v=payment-badges-1"></script>
