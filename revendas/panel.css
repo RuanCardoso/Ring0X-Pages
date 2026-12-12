@@ -93,6 +93,13 @@ html[data-show-annual="false"] .annual-plan {
   }
 }
 
+@media (min-width: 768px) {
+  #keysTable :is(th, td) {
+    padding-inline: 0.5rem;
+    overflow-wrap: anywhere;
+  }
+}
+
 @media (max-width: 767px) {
   #mainContent {
     padding: var(--panel-pagePaddingMobile, 1rem);
@@ -181,7 +188,7 @@ html[data-show-annual="false"] .annual-plan {
 
   #keysBody tr.key-row td::before {
     content: attr(data-label);
-    flex: 0 0 5.5rem;
+    flex: 0 0 3.5rem;
     color: oklch(var(--bc) / 0.55);
     font-family: var(--panel-font-mono);
     font-size: 0.65rem;

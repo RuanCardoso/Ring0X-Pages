@@ -7,6 +7,19 @@ function setLoading(id, on) {
   if (on) b.textContent = 'Processando…';
 }
 
+const KEY_PAYMENT_LABELS = {
+  settled: 'Quitada',
+  open: 'Em aberto',
+  no_charge: 'Sem cobrança',
+  untracked: 'Sem registro'
+};
+
+function keyPaymentBadge(status) {
+  if (!Object.hasOwn(KEY_PAYMENT_LABELS, status)) return '';
+  const tone = status === 'settled' ? 'badge-success' : 'text-base-content/60';
+  return `<span class="badge badge-sm badge-outline h-auto max-w-full whitespace-normal break-words ${tone}">${KEY_PAYMENT_LABELS[status]}</span>`;
+}
+
 let _toastTimer;
 function toast(msg, isErr) {
   const el = document.getElementById('toast');

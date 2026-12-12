@@ -212,7 +212,10 @@ const FinanceGeneratedKeys = (() => {
     row.innerHTML = `
       <th scope="row" class="align-top py-3 font-normal">
         <code class="generated-key block [overflow-wrap:anywhere] mono text-xs"></code>
-        <span class="generated-product mt-1 block text-xs text-base-content/60"></span>
+        <div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span class="generated-product text-xs text-base-content/60"></span>
+          ${keyPaymentBadge(item.PaymentStatus ?? item.paymentStatus ?? item.payment_status)}
+        </div>
         <dl class="mt-2 grid grid-cols-2 gap-2 md:hidden">
           <div><dt class="text-xs text-base-content/60">Criação (UTC)</dt><dd class="generated-date"></dd></div>
           <div><dt class="text-xs text-base-content/60">Preço original</dt><dd class="generated-price"></dd></div>
