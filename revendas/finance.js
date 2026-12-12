@@ -344,10 +344,14 @@ async function loadFinances() {
     const average = Number(data.AverageTicket ?? data.averageTicket ?? 0);
     const generatedCount = Number(data.GeneratedKeyCount ?? data.generatedKeyCount ?? 0);
     const generatedValue = Number(data.GeneratedKeyValue ?? data.generatedKeyValue ?? 0);
+    const settledValue = data.GeneratedKeySettledValue ?? data.generatedKeySettledValue;
     if (![revenue, sales, average, generatedCount, generatedValue].every(Number.isFinite)) throw new Error('Resposta financeira inválida.');
 
     document.getElementById('financeGeneratedCount').textContent = generatedCount.toLocaleString('pt-BR');
     document.getElementById('financeGeneratedValue').textContent = fmt(generatedValue);
+    const hasSettledValue = Number.isFinite(settledValue);
+    document.getElementById('financeGeneratedSettledValue').textContent = hasSettledValue ? fmt(settledValue) : '';
+    document.getElementById('financeGeneratedSettledStat').classList.toggle('hidden', !hasSettledValue);
     document.getElementById('financeRevenue').textContent = fmt(revenue);
     document.getElementById('financeSales').textContent = sales.toLocaleString('pt-BR');
     document.getElementById('financeAverage').textContent = fmt(average);
